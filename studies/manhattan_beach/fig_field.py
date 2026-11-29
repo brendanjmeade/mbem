@@ -16,7 +16,7 @@ from matplotlib.colors import SymLogNorm, LogNorm
 from scipy.interpolate import RegularGridInterpolator
 import analysis as an, build_mesh as bm, model as md
 
-from paths import ROOT
+from paths import ROOT, mesh_path
 SLAB = 1.5
 
 
@@ -32,12 +32,13 @@ def main():
     runs = [("four layers", a.run)] + ([("homogeneous", a.homog)] if a.homog else [])
     s, d, n = bm.frame()
     h = np.array([d[0], d[1], 0.0]); h /= np.linalg.norm(h)              # dip direction, horizontal
+    az = np.degrees(np.arctan2(h[0], h[1])) % 360                        # its azimuth
     A = np.load(Path(a.run) / "stress_aftershocks.npz", allow_pickle=True)
     P = A["points"]
     u_a = (P[:, :2] @ h[:2]); v_a = (P[:, :2] @ s[:2])
-    zc = -float(md.load(ROOT / "mesh/la_s1.npz")[2]["zc"])
+    zc = -float(md.load(mesh_path())[2]["zc"])
     z_map = -11.0
-    M, _, _ = md.load(ROOT / "mesh/la_s1.npz")
+    M, _, _ = md.load(mesh_path())
     u = np.linspace(-9.5, 9.5, 381); zz = np.linspace(-0.3, -23.5, 465)
     U, Z = np.meshgrid(u, zz, indexing="ij")
     sec = np.c_[(U * h[0]).ravel(), (U * h[1]).ravel(), Z.ravel()]
@@ -68,7 +69,7 @@ def main():
                 ax.axhline(zc, color="0.4", lw=0.5, ls=":")
                 ax.set_aspect("equal"); ax.set_xlim(-9.5, 9.5); ax.set_ylim(-23.5, 0)
                 ax.set_xticks([-9, 0, 9]); ax.set_yticks([-20, -10, 0])
-                ax.set_xlabel("across strike, toward 185° (km)") if r == 2 else None
+                ax.set_xlabel(f"across strike, toward {az:.0f}° (km)") if r == 2 else None
                 if c == 0: ax.set_ylabel("z (km)")
             else:
                 val = F[key](mp).reshape(XM.shape)

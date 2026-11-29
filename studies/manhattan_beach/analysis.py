@@ -2,7 +2,7 @@
 the same against distance alone, for the four-layer model and the
 homogeneous half-space.
 
-  python analysis.py <run_dir> [--homog ../out/homog] [--tag aftershocks]
+  python analysis.py <run_dir> [--homog ROOT/out/homog] [--tag aftershocks] [--splits]
 
 Volume V: the evaluation grid (|x|, |y| <= 10 km, depth 0.25-24 km, 0.25 km).
 - sign: the share of aftershocks where dCFS > 0, against the share of V
@@ -27,7 +27,7 @@ from scipy.interpolate import RegularGridInterpolator
 from scipy.spatial import cKDTree
 import metrics as mt, model as md
 
-from paths import ROOT
+from paths import ROOT, mesh_path
 RNG = np.random.default_rng(20261128)
 SHELLS = (0.0, 0.5, 1.0, 2.0, 3.0, 5.0)       # km from the rupture
 
@@ -52,8 +52,7 @@ def roc(score, label):
 
 
 def fault_tree(mesh=None, n=6):
-    import os
-    mesh = mesh or ROOT / "mesh" / ("la_plane2_s1.npz" if os.environ.get("LA_PLANE") == "2" else "la_s1.npz")
+    mesh = mesh or mesh_path()
     M, _, _ = md.load(mesh)
     pts = []
     for k in ("fault_up", "fault_lo"):
@@ -186,12 +185,35 @@ def table(res, log=print):
             f"{'' if not np.isfinite(cell) else f'{cell:.3f}':>6s}   {r['median_at_aftershocks']:.3g} / {r['median_in_V']:.3g}")
 
 
+BIG_H = 2.18                     # hours: the M 4.5, 19:41 UTC
+SPLITS = (("before the M4.5", dict(tmax=BIG_H)), ("after the M4.5", dict(tmin=BIG_H)), ("M >= 2", dict(mmin=2.0)))
+
+
+def splits(run, tag="aftershocks", log=print):
+    """The same statistics on parts of the sequence, in time and in magnitude
+    (after the full analysis, so its random draws are not moved)."""
+    out = {}
+    for name, kw in SPLITS:
+        r = analyse(run, None, tag, **kw)[0]
+        s = r["dcfs_sign"]
+        log(f"  {name:16s} n={r['n']:3d}  dCFS>0 {s['positive']}/{r['n']} (p {s['p_binomial_within_5km']:.2f})  "
+            f"AUC dCFS {r['dcfs']['auc_point']:.3f} von Mises {r['von_mises']['auc_point']:.3f} "
+            f"closeness {r['distance']['auc_point']:.3f}  within distance {r['dcfs']['auc_within_distance']:.3f} / "
+            f"{r['von_mises']['auc_within_distance']:.3f}")
+        out[name] = r
+    return out
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("run"); ap.add_argument("--homog", default=None); ap.add_argument("--tag", default="aftershocks")
+    ap.add_argument("--splits", action="store_true", help="also the sequence before and after the M4.5, and M >= 2")
     a = ap.parse_args()
     res, curves, _ = analyse(a.run, a.homog, a.tag)
     table(res)
     if "homog" in res:
         print("homogeneous half-space:"); table(res["homog"])
+    if a.splits:
+        print("parts of the sequence:")
+        res["splits"] = splits(a.run, a.tag)
     json.dump(res, open(Path(a.run) / f"analysis_{a.tag}.json", "w"), indent=1, default=float)

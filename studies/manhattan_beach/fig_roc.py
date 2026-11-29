@@ -56,7 +56,7 @@ def main(run, homog, out):
     ax.set_box_aspect(1)
     ax.legend(frameon=False, loc="upper left", fontsize=7)
     s = R["dcfs_sign"]
-    ax.text(0.50, 0.62, f"$\\Delta$CFS > 0 at {s['positive']} of {s['n']}\nand in {100 * s['share_of_V_within_5km']:.0f} % of the volume",
+    ax.text(0.36, 0.62, f"$\\Delta$CFS > 0 at {s['positive']} of {s['n']}\nand in {100 * s['share_of_V_within_5km']:.0f} % of the volume",
             transform=ax.transAxes, ha="center", va="top", fontsize=7)
     ax.text(0.96, 0.96, "b", transform=ax.transAxes, ha="right", va="top")
     # c: AUC within distance shells
@@ -68,7 +68,7 @@ def main(run, homog, out):
             ax.plot(mid, [v for *_, v in sh], ls, color=COL[k], marker="o", ms=3, lw=1.2 if ls == "-" else 0.9,
                     label=LAB[k] if ls == "-" else None)
     ax.axhline(0.5, color="0.6", lw=0.6)
-    ax.set_xlim(0, 3); ax.set_ylim(0, 1); ax.set_xticks([0, 1.5, 3]); ax.set_yticks([0, 0.5, 1])
+    ax.set_xlim(0, 5); ax.set_ylim(0, 1); ax.set_xticks([0, 2.5, 5]); ax.set_yticks([0, 0.5, 1])
     ax.set_box_aspect(1)
     ax.set_xlabel("distance from the rupture (km)"); ax.set_ylabel("AUC within the shell")
     ax.legend(frameon=False, loc="lower right")

@@ -2,7 +2,8 @@
 
   python web.py <run_dir> <homog_dir> <site_data_dir>
 
-Writes into <site_data_dir> (website/public/data/mb/):
+Writes into <site_data_dir> (website/public/data/mb/a/ for plane a, .../b/ for
+plane b, LA_PLANE=2):
   manifest.json        what everything is, every file's bytes and sha256
   fault.bin            both rupture parts: float32 xyz, uint32 triangles, float32 slip (m)
   layers.bin           the three interfaces inside the view box: float32 xyz, uint32 triangles, uint8 which
@@ -88,7 +89,8 @@ def main(run, homog, out):
     (out / "coast.json").write_text(json.dumps(C))
     files["coast"] = dict(file="coast.json", lines=len(C))
     n, r = mt.receiver()
-    man = dict(schema=1, units="km, MPa, m", axis_up="z", view_half_km=VIEW,
+    from paths import PLANE
+    man = dict(schema=1, units="km, MPa, m", axis_up="z", view_half_km=VIEW, plane=PLANE,
                event=dict(id="ci41581136", time="2026-11-28T17:30:29.73Z", Mw=round(meta["Mw"], 2),
                           M0=meta["M0"], hypo=meta["hypo"], strike=meta["strike"], dip=meta["dip"], rake=meta["rake"],
                           L_km=meta["L_km"], W_km=meta["W_km"], mean_slip_m=meta["s0_m"]),

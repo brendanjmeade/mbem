@@ -37,6 +37,7 @@ const sections = [
 
   <div id="quake">
     <div class="panel">
+      <label data-ctl="plane"><span>rupture</span></label>
       <label data-ctl="model"><span>earth</span></label>
       <label data-ctl="scalar"><span>shells</span></label>
       <label data-ctl="levels"><span>levels</span></label>
@@ -54,7 +55,7 @@ const sections = [
   <p class="cap">
     Drag to orbit, scroll to zoom. The viewer's state is kept in the query
     string, so a view is a link:
-    <code>?model=homog&amp;scalar=vm&amp;levels=1&amp;cut=0&amp;view=cross&amp;colour=time&amp;layers=0</code>.
+    <code>?plane=b&amp;model=homog&amp;scalar=vm&amp;levels=1&amp;cut=0&amp;view=cross&amp;colour=time&amp;layers=0</code>.
   </p>
 
   <h2 id="the-earthquake">The earthquake</h2>
@@ -76,16 +77,19 @@ const sections = [
     The first 87 aftershocks in the USGS catalogue (8 hours, <i>M</i>&nbsp;1.5&ndash;4.5,
     the largest an <i>M</i>&nbsp;4.5 2.2&nbsp;hours after the mainshock) form a cloud
     elongated along 95&deg;. The plane that fits them best lies 26&deg; from the first
-    nodal plane and 67&deg; from the second, so the rupture is taken on the first: it
-    dips 46&deg; to the south-southwest. That choice is the only thing the aftershocks
-    decide. There is no finite-fault model for an earthquake this small, so the rupture
-    is a Wells &amp; Coppersmith (1994) reverse-fault rectangle, 3.08&nbsp;km along
+    nodal plane and 67&deg; from the second. That favours the first, but a cloud
+    4.5&nbsp;km long, located to a third of a kilometre, does not settle which plane
+    slipped. So both are computed, and the rupture switch above the viewer chooses:
+    <b>plane A</b>, 95&deg;/46&deg;/62&deg;, dipping south-southwest (the default), or
+    <b>plane B</b>, 313&deg;/51&deg;/116&deg;, dipping northeast. The aftershocks place
+    nothing. There is no finite-fault model for an earthquake this small, so on either
+    plane the rupture is a Wells &amp; Coppersmith (1994) reverse-fault rectangle, 3.08&nbsp;km along
     strike and 2.79&nbsp;km down dip, centred on the hypocentre, with slip that tapers
     smoothly to zero at its edges (a Gaussian of a third of a side, less its edge value,
     along strike and dip) and adds up to the scalar moment: 0.11&nbsp;m on average,
     0.34&nbsp;m at the centre. In a uniform half-space that rupture drops the shear
-    stress by 6.1&nbsp;MPa on average (weighted by slip); uniform slip on the same
-    rectangle would drop it by 5.0.
+    stress by 6.1&nbsp;MPa on average (weighted by slip), on either plane; uniform slip on
+    the same rectangle would drop it by 5.0.
   </p>
 
   <h2 id="the-earth-model">The earth model</h2>
@@ -136,20 +140,24 @@ const sections = [
     is a prescribed-slip fault inside its region. Elements grade from 0.2&nbsp;km where
     a surface passes the rupture to 3.5&nbsp;km far from it, and the upper/lower-crust
     interface is meshed along the line the fault cuts it on, vertex for vertex with the
-    fault: 14,938 triangles, 918 of them on the fault at 0.15&nbsp;km, 68,490 unknowns,
-    one dense LU in double precision (11&nbsp;s to assemble, 165&nbsp;s to factor and
-    solve). Stress is the elastic part (the eigenstress every mollified jump carries is
+    fault: 14,938 triangles, 918 of them on the fault at 0.15&nbsp;km, 68,490 unknowns
+    (plane B: 14,926, 916 and 68,424), one dense LU in double precision (11&nbsp;s to
+    assemble, under 3&nbsp;minutes to factor and solve). Stress is the elastic part (the eigenstress every mollified jump carries is
     subtracted), read near a face from a continuous displacement (see
     <a href={`${base}concepts/`}>Concepts</a>).
   </p>
   <p>
-    Two checks. The same mesh with one material everywhere, against
-    <a href="https://github.com/tbenthompson/cutde">cutde</a>'s exact half-space
-    solution for the same triangles and slip (Nikkhoo &amp; Walter 2015): at the
-    aftershocks the stress tensors differ by 1.2&nbsp;% (median; 2.3&nbsp;% at the 90th
-    percentile), &Delta;CFS by 1.3&nbsp;% rms, and no &Delta;CFS changes sign. And a
-    coarser mesh (31,938 unknowns): &Delta;CFS at the aftershocks moves by 1.2&nbsp;%
-    (median) and one aftershock of 86 changes sign.
+    Two checks on each plane. First, the same mesh with one material everywhere,
+    against <a href="https://github.com/tbenthompson/cutde">cutde</a>'s exact
+    half-space solution for the same triangles and slip (Nikkhoo &amp; Walter 2015). At
+    the aftershocks the stress tensors differ by 1.2&nbsp;% on plane A and 0.6&nbsp;% on
+    plane B (medians; 2.3 and 2.1&nbsp;% at the 90th percentile), and no &Delta;CFS
+    changes sign. &Delta;CFS differs by 1.3&nbsp;% rms on plane A. On plane B, two
+    aftershocks lie within 20&nbsp;m of the slip, inside the fault's own smeared width,
+    where the classical solution is nearly singular and the mollified one is finite; at
+    the other 85, &Delta;CFS differs by 1.2&nbsp;% rms. Second, a coarser mesh (about
+    31,500 unknowns): &Delta;CFS at the aftershocks moves by 1.2&ndash;1.3&nbsp;% (median),
+    and one aftershock of 86 changes sign on plane A, none on plane B.
   </p>
 
   <h2 id="the-field">The field</h2>
@@ -162,21 +170,24 @@ const sections = [
     slip, and positive lobes off its up-dip and down-dip edges. In map view, at 11&nbsp;km,
     the shadow sits over the rupture and the positive lobes wrap its ends. Von Mises is
     largest on the slip and falls off in every direction, to 0.1&nbsp;MPa about 5&nbsp;km
-    out. On the grid, &Delta;CFS reaches &plusmn;27&nbsp;MPa and von Mises 48&nbsp;MPa
-    within a quarter of a kilometre of the slip.
+    out. On plane B the pattern is the same, turned with the plane, its lobes following
+    the northeast dip. On the grid, &Delta;CFS reaches &plusmn;27&nbsp;MPa (plane B,
+    &plusmn;23) and von Mises 48&nbsp;MPa (40) within a quarter of a kilometre of the
+    slip.
   </p>
   <p>
-    The four materials change the shape little and the size more. At the aftershocks
-    &Delta;CFS is 13&nbsp;% smaller (median ratio 0.87) and von Mises 18&nbsp;% smaller
-    than in a homogeneous half-space with the same rupture and moment, and two
-    aftershocks change sign. The soft sediments carry less stress, so the lobes fade in
+    The four materials change the shape little and the size more. Compared with a
+    homogeneous half-space with the same rupture and moment, at the aftershocks
+    &Delta;CFS is 13&nbsp;% smaller on plane A (median ratio 0.87) and 18&nbsp;% on plane B
+    (0.82), and von Mises 18 and 19&nbsp;% smaller. Two aftershocks change sign on plane A
+    and three on plane B. The soft sediments carry less stress, so the lobes fade in
     the top few kilometres. Every shell that crosses an interface kinks, because traction
     is continuous across an interface but the stress components along it are not. The
     one at 12.4&nbsp;km runs through the aftershock zone.
   </p>
   <figure>
-    <img src={`${base}figures/mb_field.png`} alt="Sections and maps of the Coulomb stress change and the von Mises stress, four layers beside a homogeneous half-space, with the aftershocks." loading="lazy" />
-    <figcaption>&Delta;CFS (<b>a</b>, <b>b</b>, <b>e</b>, <b>f</b>; symmetric log scale, linear within &plusmn;0.01&nbsp;MPa) and von Mises (<b>c</b>, <b>d</b>, <b>g</b>, <b>h</b>; log scale) in the four-layer model (left) and in a homogeneous half-space with the same rupture and moment (right): a section across strike through the hypocentre, looking along strike with 185&deg; to the right, and a map at 11&nbsp;km depth. Black: the rupture. Circles: the aftershocks within 1.5&nbsp;km of the section, or of the map's depth. Dotted: 12.4&nbsp;km, where the upper/lower-crust interface crosses the rupture. To the northeast that interface rises through 11&nbsp;km, and the four-layer maps kink where it does.</figcaption>
+    <img src={`${base}figures/mb_field_a.png`} data-src-a={`${base}figures/mb_field_a.png`} data-src-b={`${base}figures/mb_field_b.png`} alt="Sections and maps of the Coulomb stress change and the von Mises stress, four layers beside a homogeneous half-space, with the aftershocks." loading="lazy" />
+    <figcaption>&Delta;CFS (<b>a</b>, <b>b</b>, <b>e</b>, <b>f</b>; symmetric log scale, linear within &plusmn;0.01&nbsp;MPa) and von Mises (<b>c</b>, <b>d</b>, <b>g</b>, <b>h</b>; log scale) in the four-layer model (left) and in a homogeneous half-space with the same rupture and moment (right): a section across strike through the hypocentre, looking along strike with <span data-plane="a">185&deg;</span><span data-plane="b" hidden>43&deg;</span> to the right, and a map at 11&nbsp;km depth. <span data-plane="a">Rupture on plane A (95&deg;/46&deg;).</span><span data-plane="b" hidden>Rupture on plane B (313&deg;/51&deg;).</span> Black: the rupture. Circles: the aftershocks within 1.5&nbsp;km of the section, or of the map's depth. Dotted: 12.4&nbsp;km, where the upper/lower-crust interface crosses the rupture. To the northeast that interface rises through 11&nbsp;km, and the four-layer maps kink where it does.</figcaption>
   </figure>
 
   <h2 id="aftershocks-and-stress">Aftershocks and stress</h2>
@@ -189,17 +200,21 @@ const sections = [
     surface is the predictor a stress metric has to beat.
   </p>
   <p>
-    <b>Sign.</b> &Delta;CFS is positive at 58 of the 86 aftershocks (67&nbsp;%). That reads
-    like support until one counts the volume: &Delta;CFS is positive in 68&nbsp;% of it, and
-    in 65&nbsp;% of the volume within 5&nbsp;km of the rupture. Here the sign alone carries no
-    information (binomial <i>p</i>&nbsp;=&nbsp;0.74).
+    <b>Sign.</b> &Delta;CFS is positive at 58 of the 86 aftershocks on plane A (67&nbsp;%)
+    and at 55 on plane B (64&nbsp;%). That reads like support until one counts the volume:
+    on either plane &Delta;CFS is positive in 68&nbsp;% of it, and in 65&ndash;66&nbsp;% of the
+    volume within 5&nbsp;km of the rupture. Here the sign alone carries no information
+    (binomial <i>p</i>&nbsp;=&nbsp;0.74 and 0.82).
   </p>
   <table class="tbl">
-    <thead><tr><th></th><th>AUC, points</th><th>90&nbsp;% bootstrap</th><th>AUC, 1&nbsp;km cells</th><th>AUC within distance shells</th></tr></thead>
+    <thead><tr><th>rupture</th><th></th><th>AUC, points</th><th>90&nbsp;% bootstrap</th><th>AUC, 1&nbsp;km cells</th><th>AUC within distance shells</th></tr></thead>
     <tbody>
-      <tr><td>&Delta;CFS</td><td>0.66</td><td>0.58&ndash;0.75</td><td>0.66</td><td>0.56 (0.50&ndash;0.62)</td></tr>
-      <tr><td>von Mises</td><td>0.98</td><td>0.978&ndash;0.986</td><td>0.98</td><td>0.58 (0.53&ndash;0.62)</td></tr>
-      <tr><td>closeness to the rupture</td><td>0.99</td><td>0.985&ndash;0.990</td><td>0.98</td><td>&mdash;</td></tr>
+      <tr><td>plane A</td><td>&Delta;CFS</td><td>0.66</td><td>0.58&ndash;0.75</td><td>0.66</td><td>0.56 (0.50&ndash;0.62)</td></tr>
+      <tr><td></td><td>von Mises</td><td>0.98</td><td>0.978&ndash;0.986</td><td>0.98</td><td>0.58 (0.53&ndash;0.62)</td></tr>
+      <tr><td></td><td>closeness</td><td>0.99</td><td>0.985&ndash;0.990</td><td>0.98</td><td>&mdash;</td></tr>
+      <tr><td>plane B</td><td>&Delta;CFS</td><td>0.63</td><td>0.54&ndash;0.72</td><td>0.63</td><td>0.52 (0.46&ndash;0.57)</td></tr>
+      <tr><td></td><td>von Mises</td><td>0.98</td><td>0.980&ndash;0.988</td><td>0.98</td><td>0.57 (0.52&ndash;0.62)</td></tr>
+      <tr><td></td><td>closeness</td><td>0.99</td><td>0.982&ndash;0.990</td><td>0.98</td><td>&mdash;</td></tr>
     </tbody>
   </table>
   <p>
@@ -208,37 +223,44 @@ const sections = [
     association, more means positive, less negative. On points, and on 1&nbsp;km cells
     (the ROC of Meade et al. 2017 and DeVries et al. 2018; 47 of 9,600 cells hold an
     aftershock), both metrics are positively correlated with where the aftershocks are,
-    von Mises strongly: 0.98 against 0.66. Jittering every location by its catalogue
-    error moves these less than resampling the aftershocks does.
+    von Mises strongly: 0.98, against 0.66 for &Delta;CFS on plane A and 0.63 on plane B.
+    Jittering every location by its catalogue error moves these less than resampling
+    the aftershocks does.
   </p>
   <p>
     <b>Beyond distance.</b> Von Mises grows toward the rupture and the aftershocks are
-    near it, so its 0.98 mostly restates proximity: closeness alone scores 0.99. Within
-    shells of equal distance from the rupture, both metrics say little, 0.56 and 0.58
-    with intervals that reach 0.5. The shells differ from each other in an instructive
-    way. Within a kilometre of the rupture, aftershocks sit where &Delta;CFS is
-    <i>lower</i> than elsewhere at that distance (AUC 0.38 and 0.28): inside the modelled
-    stress shadow, which a smooth assumed slip puts there and a real, patchy one need
-    not. From 1 to 3&nbsp;km, &Delta;CFS is positively associated (0.59 and 0.72). Von
-    Mises runs the other way: positive close in (0.70) and neutral by 2&ndash;3&nbsp;km
-    (0.50).
+    near it, so its 0.98 mostly restates proximity: closeness alone scores 0.99 on
+    either plane. Within shells of equal distance from the rupture, both metrics say
+    little: 0.56 and 0.58 on plane A, 0.52 and 0.57 on plane B, with intervals that
+    reach 0.5 or below. The shells differ from each other in an instructive way, and
+    differently on the two planes. On plane A, within a kilometre of the rupture,
+    aftershocks sit where &Delta;CFS is <i>lower</i> than elsewhere at that distance (AUC
+    0.38 and 0.28): inside the modelled stress shadow, which a smooth assumed slip puts
+    there and a real, patchy one need not. From 1 to 3&nbsp;km out, &Delta;CFS is positively
+    associated (0.59 and 0.72). On plane B the low shells are 0.5 to 2&nbsp;km out (0.44
+    and 0.39), with a positive association closer in (0.70) and beyond 2&nbsp;km (0.71 and
+    0.76). Von Mises is positive close in on plane A (0.70) and neutral by 2&ndash;3&nbsp;km
+    (0.50). On plane B it is between 0.47 and 0.59 out to 3&nbsp;km, and 0.79 from 3 to
+    5&nbsp;km, where there are seven aftershocks.
   </p>
   <p>
-    <b>Robustness.</b> The numbers barely move before the <i>M</i>&nbsp;4.5 (38 events)
-    and after it (48), for <i>M</i>&nbsp;&ge;&nbsp;2 (40), or in the homogeneous half-space
-    (&Delta;CFS 0.65, von Mises 0.98, within distance 0.57 and 0.60). Taking the other
-    nodal plane as the rupture and as the receivers does not change them either (0.63,
-    0.98, within distance 0.52 and 0.57).
+    <b>Robustness.</b> The numbers barely move before the <i>M</i>&nbsp;4.5 (38 events),
+    after it (48), or for <i>M</i>&nbsp;&ge;&nbsp;2 (40). In those subsets &Delta;CFS scores
+    0.65&ndash;0.66 on plane A and 0.60&ndash;0.67 on plane B, and von Mises 0.98&ndash;0.99
+    on both. In the homogeneous half-space, &Delta;CFS scores 0.65 on plane A and 0.61 on
+    plane B, and von Mises 0.98 on both. Within distance shells there, &Delta;CFS scores
+    0.57 and 0.52, and von Mises 0.60 on both.
   </p>
   <p>
-    So the aftershocks are positively correlated with both metrics, and with von Mises
-    much more strongly. At this scale and this early, most of that is proximity to the
-    rupture. The four materials change the stress at the aftershocks by 13&ndash;18&nbsp;%
-    and the correlations hardly at all.
+    So, on either plane, the aftershocks are positively correlated with both metrics,
+    and with von Mises much more strongly. At this scale and this early, most of that is
+    proximity to the rupture. Which plane slipped moves &Delta;CFS's AUC by 0.03 and von
+    Mises's not at all. The four materials change the stress at the aftershocks by
+    13&ndash;19&nbsp;% and the correlations hardly at all.
   </p>
   <figure>
-    <img src={`${base}figures/mb_roc.png`} alt="ROC curves, the distribution of the Coulomb stress change at the aftershocks against the volume, and the ROC area within shells of distance from the rupture." loading="lazy" />
-    <figcaption><b>a</b>, ROC of 1&nbsp;km cells (a cell is positive if it holds an aftershock) for &Delta;CFS, von Mises and closeness to the rupture, with each one's AUC; solid, four layers; dashed, homogeneous. <b>b</b>, &Delta;CFS at the aftershocks against &Delta;CFS over the volume within 5&nbsp;km of the rupture. <b>c</b>, the AUC within shells of distance from the rupture; solid, four layers; dashed, homogeneous.</figcaption>
+    <img src={`${base}figures/mb_roc_a.png`} data-src-a={`${base}figures/mb_roc_a.png`} data-src-b={`${base}figures/mb_roc_b.png`} alt="ROC curves, the distribution of the Coulomb stress change at the aftershocks against the volume, and the ROC area within shells of distance from the rupture." loading="lazy" />
+    <figcaption><b>a</b>, ROC of 1&nbsp;km cells (a cell is positive if it holds an aftershock) for &Delta;CFS, von Mises and closeness to the rupture, with each one's AUC; solid, four layers; dashed, homogeneous. <b>b</b>, &Delta;CFS at the aftershocks against &Delta;CFS over the volume within 5&nbsp;km of the rupture. <b>c</b>, the AUC within shells of distance from the rupture; solid, four layers; dashed, homogeneous. <span data-plane="a">Rupture and receivers on plane A.</span><span data-plane="b" hidden>Rupture and receivers on plane B.</span></figcaption>
   </figure>
 
   <h2 id="what-this-is-and-is-not">What this is, and is not</h2>
@@ -247,10 +269,10 @@ const sections = [
       of position: no pore pressure, no afterslip, no viscous relaxation, and nothing
       from the aftershocks themselves, though seven of them are <i>M</i>&nbsp;3.5 or
       larger and the <i>M</i>&nbsp;4.5 came 2.2&nbsp;hours in.</li>
-    <li><b>The rupture is assumed.</b> A scaling-law rectangle with a smooth taper on a
-      plane chosen by the aftershocks. Within a kilometre or two of it, &Delta;CFS depends
-      on that assumption more than on anything else here, and that is where most of the
-      aftershocks are.</li>
+    <li><b>The rupture is assumed.</b> A scaling-law rectangle with a smooth taper, on
+      either nodal plane; the aftershocks favour plane A but do not decide it. Within a
+      kilometre or two of it, &Delta;CFS depends on that assumption more than on anything
+      else here, and that is where most of the aftershocks are.</li>
     <li><b>The earth is four numbers.</b> The quantization the request asked for puts a
       step in &mu; at the hypocentre's depth; CVM-H has a gradient there. Stress
       components parallel to an interface jump across it, and the shells show the kink.
@@ -285,15 +307,21 @@ python build_mesh.py 1 $ROOT/mesh/la_s1.npz           # surfaces, walls, the spl
 python solve.py $ROOT/mesh/la_s1.npz $ROOT/out/v1_s1  # 68,490 unknowns, dense LU
 python field.py $ROOT/out/v1_s1 aftershocks; python field.py $ROOT/out/v1_s1 grid
 python homog.py aftershocks; python homog.py grid     # the homogeneous half-space
-python analysis.py $ROOT/out/v1_s1 --homog $ROOT/out/homog
-python web.py $ROOT/out/v1_s1 $ROOT/out/homog ../../website/public/data/mb</code></pre>
+python analysis.py $ROOT/out/v1_s1 --homog $ROOT/out/homog --splits
+python web.py $ROOT/out/v1_s1 $ROOT/out/homog ../../website/public/data/mb/a
+export LA_PLANE=2                                     # plane B, from the mesh on:
+python build_mesh.py 1 $ROOT/mesh/la_plane2_s1.npz; python solve.py $ROOT/mesh/la_plane2_s1.npz $ROOT/out/plane2_s1
+python field.py $ROOT/out/plane2_s1 aftershocks; python field.py $ROOT/out/plane2_s1 grid
+python homog.py aftershocks; python homog.py grid     # into out/homog_plane2
+python analysis.py $ROOT/out/plane2_s1 --homog $ROOT/out/homog_plane2 --splits
+python web.py $ROOT/out/plane2_s1 $ROOT/out/homog_plane2 ../../website/public/data/mb/b</code></pre>
   <p>
     <code>$ROOT</code> is <code>runs/manhattan_beach</code>. The uniform twin and its
     cutde check are <code>solve.py</code> with <code>--uniform&nbsp;30&nbsp;30</code>,
-    then <code>check_cutde.py</code>. With <code>LA_PLANE=2</code> set from
-    <code>build_mesh.py</code> on, the other nodal plane is the rupture and the
-    receivers. The grid takes 17&nbsp;minutes, the solve three; the rest takes seconds
-    to minutes.
+    then <code>check_cutde.py</code>. <code>LA_PLANE=2</code> makes plane B the
+    rupture and the receivers, and keeps its meshes and its homogeneous half-space
+    apart from plane A's. On each plane the grid takes 17&nbsp;minutes and the solve
+    three; the rest takes seconds to minutes.
   </p>
 
   <script>

@@ -31,7 +31,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 interface FileEntry { file: string; bytes?: number; sha256?: string; vertices?: number; triangles?: number; }
 interface Shell extends FileEntry { model: string; scalar: string; level_MPa: number; vertices: number; triangles: number; }
 export interface Manifest {
-  schema: number; units: string; view_half_km: number;
+  schema: number; units: string; view_half_km: number; plane?: string;
   event: { id: string; time: string; Mw: number; hypo: number[]; strike: number; dip: number; rake: number;
            L_km: number; W_km: number; mean_slip_m: number; };
   layers: { mu_GPa: number[]; lam_GPa: number[]; levels_at_walls: number[]; interface_2_3_flat_km: number; };
@@ -44,11 +44,16 @@ interface Event { id: string; x: number; y: number; z: number; mag: number; t_h:
                   dcfs: number; vm: number; dcfs_h: number; vm_h: number; }
 
 export type Model = "layers" | "homog";
+export type Nodal = "a" | "b";
 export type Scalar = "dcfs" | "vm";
 export type Colour = "sign" | "time";
 export type Preset = "oblique" | "strike" | "cross" | "top";
 
 const MODEL_LABEL: Record<Model, string> = { layers: "four layers", homog: "homogeneous half-space" };
+const PLANE_LABEL: Record<Nodal, string> = {
+  a: "A: 95°/46°, dips SSW (the aftershocks' plane)", b: "B: 313°/51°, dips NE",
+};
+const PLANE_SHORT: Record<Nodal, string> = { a: "plane A (95°/46°)", b: "plane B (313°/51°)" };
 const SCALAR_KEY: Record<Scalar, string> = { dcfs: "dcfs", vm: "von_mises" };
 const SCALAR_LABEL: Record<Scalar, string> = { dcfs: "ΔCFS", vm: "von Mises" };
 const DEPTH_KM = 24;                       // the stress grid's depth, and the frame's
@@ -98,16 +103,18 @@ export class QuakeScene {
   private layers = new Group();
   private shells = new Group();
   private quakes = new Group();
-  private box: Box3;               // what the camera frames: the stress structure, not the whole box
+  private box = new Box3();       // what the camera frames: the stress structure, not the whole box
   private dir = new Vector3(1.0, -1.35, 0.85).normalize();
   private raf = 0;
   private w = 0; private h = 0; private dpr = 0;
-  readonly cut: Plane;
+  readonly cut = new Plane(new Vector3(-1, 0, 0), 1e6);
   private walls: Plane[];          // the view box's four sides: an interface stops at them
-  private strike: Vector3;
-  private hypo: Vector3;
+  private strike = new Vector3(1, 0, 0);
+  private hypo = new Vector3();
+  man: Manifest;
 
-  constructor(private el: HTMLElement, readonly man: Manifest) {
+  constructor(private el: HTMLElement, man: Manifest) {
+    this.man = man;
     this.camera.up.set(0, 0, 1);
     this.renderer = new WebGLRenderer({ antialias: true });
     this.renderer.localClippingEnabled = true;
@@ -124,15 +131,7 @@ export class QuakeScene {
     this.scene.add(key, fill);
     this.scene.add(this.frame, this.layers, this.shells, this.fault, this.quakes);
     const v = man.view_half_km;
-    // about the 0.1 MPa shells' extent: +-6 km about the hypocentre, 4-20 km deep;
-    // the view box's frame is drawn whole and may run out of the picture
-    const [hx, hy] = man.event.hypo;
-    this.box = new Box3(new Vector3(hx - FOCUS_KM, hy - FOCUS_KM, -FOCUS_DEEP), new Vector3(hx + FOCUS_KM, hy + FOCUS_KM, -FOCUS_TOP));
-    const st = (man.event.strike * Math.PI) / 180;
-    this.strike = new Vector3(Math.sin(st), Math.cos(st), 0);
-    this.hypo = new Vector3(...(man.event.hypo as [number, number, number]));
-    // keep s . p <= c: the far side along strike is cut away
-    this.cut = new Plane(this.strike.clone().negate(), 1e6);
+    this.setManifest(man);
     this.walls = [new Plane(new Vector3(-1, 0, 0), v), new Plane(new Vector3(1, 0, 0), v),
                   new Plane(new Vector3(0, -1, 0), v), new Plane(new Vector3(0, 1, 0), v)];
     this.buildFrame();
@@ -140,6 +139,33 @@ export class QuakeScene {
     addEventListener("resize", () => this.resize());
     this.resize();
     this.start();
+  }
+
+  /** A rupture plane's manifest: its strike orients the cut and the presets,
+   * its hypocentre centres the framed volume. What belongs to the plane before
+   * it -- rupture, interfaces, aftershocks, shells -- is cleared; the frame and
+   * the coastline are the same for both and stay. */
+  setManifest(man: Manifest) {
+    this.man = man;
+    // about the 0.1 MPa shells' extent: +-6 km about the hypocentre, 4-20 km deep;
+    // the view box's frame is drawn whole and may run out of the picture
+    const [hx, hy] = man.event.hypo;
+    this.box.set(new Vector3(hx - FOCUS_KM, hy - FOCUS_KM, -FOCUS_DEEP), new Vector3(hx + FOCUS_KM, hy + FOCUS_KM, -FOCUS_TOP));
+    const st = (man.event.strike * Math.PI) / 180;
+    this.strike.set(Math.sin(st), Math.cos(st), 0);
+    this.hypo.set(man.event.hypo[0], man.event.hypo[1], man.event.hypo[2]);
+    // keep s . p <= c: the far side along strike is cut away
+    this.cut.normal.copy(this.strike).negate();
+    this.seq++;                                   // a shell load still in flight is the old plane's
+    for (const g of [this.fault, this.layers, this.quakes, this.shells]) {
+      g.traverse((o) => {
+        const m = o as Mesh;
+        if (m.geometry && g !== this.shells) m.geometry.dispose();     // shell geometry stays cached
+        if (m.material) (m.material as MeshBasicMaterial).dispose();
+      });
+      g.clear();
+    }
+    this.inst = null;
   }
 
   // --- furniture: the view box's frame ------------------------------------
@@ -370,7 +396,7 @@ export class QuakeScene {
 
 // --- the controls -----------------------------------------------------------
 
-interface State { model: Model; scalar: Scalar; levels: number; cut: number; view: Preset; colour: Colour; layers: boolean; }
+interface State { plane: Nodal; model: Model; scalar: Scalar; levels: number; cut: number; view: Preset; colour: Colour; layers: boolean; }
 
 function readState(half: number): State {
   const q = new URLSearchParams(location.search);
@@ -380,6 +406,7 @@ function readState(half: number): State {
     return q.has(k) && Number.isFinite(v) ? Math.min(Math.max(v, lo), hi) : d;
   };
   return {
+    plane: one("plane", ["a", "b"] as const, "a"),
     model: one("model", ["layers", "homog"] as const, "layers"),
     scalar: one("scalar", ["dcfs", "vm"] as const, "dcfs"),
     levels: Math.round(num("levels", 0, 3, 0)),
@@ -392,6 +419,7 @@ function readState(half: number): State {
 
 function writeState(s: State, half: number) {
   const q = new URLSearchParams();
+  if (s.plane !== "a") q.set("plane", s.plane);
   if (s.model !== "layers") q.set("model", s.model);
   if (s.scalar !== "dcfs") q.set("scalar", s.scalar);
   if (s.levels) q.set("levels", String(s.levels));
@@ -403,25 +431,71 @@ function writeState(s: State, half: number) {
   history.replaceState(null, "", location.pathname + (qs ? `?${qs}` : "") + location.hash);
 }
 
+/** Everything one rupture plane's page needs, fetched once and kept. */
+interface Bundle { man: Manifest; fault: ArrayBuffer; layers: ArrayBuffer; quakes: Event[]; coast: number[][][]; }
+
+/** The page around the viewer follows the plane too: each figure with a
+ * ``data-src-<plane>`` shows that plane's image, and each ``[data-plane]``
+ * element is shown only for its own plane. */
+function pagePlane(plane: Nodal) {
+  for (const img of document.querySelectorAll<HTMLImageElement>("img[data-src-a]")) {
+    const src = img.getAttribute(`data-src-${plane}`);
+    if (src && img.getAttribute("src") !== src) img.setAttribute("src", src);
+  }
+  for (const el of document.querySelectorAll<HTMLElement>("[data-plane]")) {
+    el.hidden = el.dataset.plane !== plane;
+  }
+}
+
 export async function startQuake(root: HTMLElement, baseUrl: string) {
   const status = root.querySelector<HTMLElement>("[data-status]")!;
   const legend = root.querySelector<HTMLElement>("[data-legend]");
-  const base = baseUrl.replace(/\/?$/, "/") + "data/mb/";
-  let man: Manifest;
+  const data = baseUrl.replace(/\/?$/, "/") + "data/mb/";
+  const dir = (p: Nodal) => `${data}${p}/`;
+
+  const bundles = new Map<Nodal, Promise<Bundle>>();
+  const bundle = (p: Nodal): Promise<Bundle> => {
+    let b = bundles.get(p);
+    if (!b) {
+      b = (async () => {
+        const r = await fetch(dir(p) + "manifest.json");
+        if (!r.ok) throw new Error(`its data is not there yet (${r.status})`);
+        const man: Manifest = await r.json();
+        const f = man.files;
+        const [fault, layers, quakes, coast] = await Promise.all([
+          bin(dir(p) + f.fault.file), bin(dir(p) + f.layers.file),
+          fetch(dir(p) + f.aftershocks.file).then((r) => r.json()),
+          fetch(dir(p) + f.coast.file).then((r) => r.json()),
+        ]);
+        return { man, fault, layers, quakes: (quakes as { events: Event[] }).events, coast: coast as number[][][] };
+      })();
+      b.catch(() => bundles.delete(p));           // a plane that failed is tried again next time
+      bundles.set(p, b);
+    }
+    return b;
+  };
+
+  // the plane comes first: it says where everything else is
+  const first = (new URLSearchParams(location.search).get("plane") === "b" ? "b" : "a") as Nodal;
+  pagePlane(first);
+  let B: Bundle;
   try {
-    man = await (await fetch(base + "manifest.json")).json();
+    B = await bundle(first);
   } catch (e) {
-    status.textContent = `Could not load the model: ${e}`;
+    status.textContent = `Could not load plane ${first.toUpperCase()}: ${e}`;
     return;
   }
+  let man = B.man;
   const half = man.view_half_km;
   const st = readState(half);
+  st.plane = first;
   const view = new QuakeScene(root.querySelector<HTMLElement>("[data-canvas]")!, man);
+  view.addCoast(B.coast);
 
   // --- widgets
   const sel = <T extends string>(name: string, opts: [T, string][], value: T, on: (v: T) => void) => {
     const wrap = root.querySelector<HTMLElement>(`[data-ctl="${name}"]`);
-    if (!wrap) return;
+    if (!wrap) return null;
     const s = document.createElement("select");
     for (const [v, label] of opts) {
       const o = document.createElement("option");
@@ -430,24 +504,27 @@ export async function startQuake(root: HTMLElement, baseUrl: string) {
     }
     s.addEventListener("change", () => on(s.value as T));
     wrap.appendChild(s);
+    return s;
   };
   const levelSelect = () => {
     const wrap = root.querySelector<HTMLElement>(`[data-ctl="levels"]`);
     if (!wrap) return;
     wrap.querySelector("select")?.remove();
     const ladder = man.levels[SCALAR_KEY[st.scalar]];
-    const opts: [string, string][] = ladder.map((v, k) => [String(k),
-      k === 0 ? `all four, from ${v} MPa` : k === ladder.length - 1 ? `only ${v} MPa` : `from ${v} MPa`]);
     const s = document.createElement("select");
-    for (const [v, label] of opts) {
+    ladder.forEach((v, k) => {
       const o = document.createElement("option");
-      o.value = v; o.textContent = label; o.selected = Number(v) === st.levels;
+      o.value = String(k);
+      o.textContent = k === 0 ? `all four, from ${v} MPa` : k === ladder.length - 1 ? `only ${v} MPa` : `from ${v} MPa`;
+      o.selected = k === st.levels;
       s.appendChild(o);
-    }
+    });
     s.addEventListener("change", () => { st.levels = Number(s.value); void refresh(); });
     wrap.appendChild(s);
   };
 
+  const planeSel = sel<Nodal>("plane", [["a", PLANE_LABEL.a], ["b", PLANE_LABEL.b]], st.plane,
+    (v) => { void setPlane(v); });
   sel<Model>("model", [["layers", MODEL_LABEL.layers], ["homog", MODEL_LABEL.homog]], st.model,
     (v) => { st.model = v; view.colourQuakes(st.colour, st.model); void refresh(); });
   sel<Scalar>("scalar", [["dcfs", "ΔCFS, mainshock-parallel"], ["vm", "von Mises"]], st.scalar,
@@ -489,12 +566,12 @@ export async function startQuake(root: HTMLElement, baseUrl: string) {
     if (!legend) return;
     const ladder = man.levels[SCALAR_KEY[st.scalar]].slice(st.levels);
     const shells = st.scalar === "dcfs"
-      ? `ΔCFS on mainshock-parallel planes (friction ${man.receiver.friction}) at ±${ladder.join(", ±")} MPa, increase orange, decrease blue`
+      ? `ΔCFS on planes parallel to the rupture (friction ${man.receiver.friction}) at ±${ladder.join(", ±")} MPa, increase orange, decrease blue`
       : `von Mises stress change at ${ladder.join(", ")} MPa`;
     const quakes = st.colour === "sign"
       ? "aftershocks orange where ΔCFS > 0 and blue where < 0 in this model"
       : "aftershocks coloured by time, purple first to yellow last";
-    legend.textContent = `${MODEL_LABEL[st.model]}: ${shells}; the rupture shaded by slip, ` +
+    legend.textContent = `Rupture on ${PLANE_SHORT[st.plane]}, ${MODEL_LABEL[st.model]}: ${shells}; the rupture shaded by slip, ` +
       `pale grey none to red-brown ${man.files.fault.slip_max_m.toFixed(2)} m, its hypocentre black; ` +
       `${quakes}, sized by magnitude` + (st.layers ? "; the interfaces translucent" : "") +
       `; the box ${2 * half} km across and ${DEPTH_KM} km deep, the coastline on its top.`;
@@ -507,35 +584,47 @@ export async function startQuake(root: HTMLElement, baseUrl: string) {
     status.textContent = "loading…";
     writeState(st, half);
     try {
-      const done = await view.showShells(want, base, st.scalar);
+      const done = await view.showShells(want, dir(st.plane), st.scalar);
       if (!done) return;
       const n = want.reduce((a, s) => a + s.triangles, 0);
-      status.textContent = `${MODEL_LABEL[st.model]} — ${SCALAR_LABEL[st.scalar]}, ${want.length} shells, ` +
-        `${n.toLocaleString("en-US")} triangles`;
+      status.textContent = `plane ${st.plane.toUpperCase()}, ${MODEL_LABEL[st.model]} — ${SCALAR_LABEL[st.scalar]}, ` +
+        `${want.length} shells, ${n.toLocaleString("en-US")} triangles`;
       describe();
     } catch (e) {
       status.textContent = `Could not load the shells: ${e}`;
     }
   }
 
-  // --- the fixed content, then the shells
-  try {
-    const f = man.files;
-    const [fault, layers, quakes, coast] = await Promise.all([
-      bin(base + f.fault.file), bin(base + f.layers.file),
-      fetch(base + f.aftershocks.file).then((r) => r.json()), fetch(base + f.coast.file).then((r) => r.json()),
-    ]);
-    view.addCoast(coast as number[][][]);
-    view.addFault(fault);
-    view.addLayers(layers);
-    view.addQuakes((quakes as { events: Event[] }).events);
+  /** Show one rupture plane: its rupture, interfaces, aftershocks and shells,
+   * the cut and the presets turned to its strike, the page's figures its own.
+   * The latest call wins. */
+  let planeSeq = 0;
+  async function setPlane(p: Nodal) {
+    const mine = ++planeSeq;
+    status.textContent = `loading plane ${p.toUpperCase()}…`;
+    let b: Bundle;
+    try {
+      b = await bundle(p);
+    } catch (e) {
+      if (mine !== planeSeq) return;
+      status.textContent = `Could not load plane ${p.toUpperCase()}: ${e}`;
+      if (planeSel) planeSel.value = st.plane;    // stay on the plane that is shown
+      return;
+    }
+    if (mine !== planeSeq) return;
+    st.plane = p; man = b.man;
+    view.setManifest(man);
+    view.addFault(b.fault);
+    view.addLayers(b.layers);
+    view.addQuakes(b.quakes);
     view.colourQuakes(st.colour, st.model);
     view.setLayers(st.layers);
     view.setCut(st.cut);
     view.preset(st.view);
-  } catch (e) {
-    status.textContent = `Could not load the model: ${e}`;
-    return;
+    pagePlane(p);
+    describe();
+    await refresh();
   }
-  await refresh();
+
+  await setPlane(st.plane);
 }

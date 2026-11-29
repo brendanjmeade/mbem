@@ -19,13 +19,14 @@ Then, from this folder:
   python field.py $ROOT/out/uniform_s1 aftershocks; python check_cutde.py $ROOT/out/uniform_s1
   python field.py $ROOT/out/v1_s1 aftershocks; python field.py $ROOT/out/v1_s1 grid
   python homog.py aftershocks; python homog.py grid
-  python analysis.py $ROOT/out/v1_s1 --homog $ROOT/out/homog
+  python analysis.py $ROOT/out/v1_s1 --homog $ROOT/out/homog --splits
   python coast.py
   python fig_earth.py; python fig_field.py $ROOT/out/v1_s1 f.png --homog $ROOT/out/homog
   python fig_roc.py $ROOT/out/v1_s1 $ROOT/out/homog r.png
-  python web.py $ROOT/out/v1_s1 $ROOT/out/homog ../../website/public/data/mb
-``LA_PLANE=2`` before ``build_mesh.py`` and every later step makes the other
-nodal plane the rupture and the receivers (the sensitivity run).
+  python web.py $ROOT/out/v1_s1 $ROOT/out/homog ../../website/public/data/mb/a
+That is plane A. ``LA_PLANE=2`` set before ``build_mesh.py`` and every later
+step makes plane B the rupture and the receivers (meshes la_plane2_*, runs
+out/plane2_s1 and out/homog_plane2, the viewer's data in data/mb/b).
 """
 import datetime as dt
 import hashlib

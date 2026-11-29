@@ -1,0 +1,346 @@
+{
+ "schema": 1,
+ "units": "km, MPa, m",
+ "axis_up": "z",
+ "view_half_km": 10.0,
+ "plane": "b",
+ "event": {
+  "id": "ci41581136",
+  "time": "2026-11-28T17:30:29.73Z",
+  "Mw": 5.01,
+  "M0": 3.724e+16,
+  "hypo": [
+   0.0,
+   0.0,
+   -12.82
+  ],
+  "strike": 312.9,
+  "dip": 50.9,
+  "rake": 116.1,
+  "L_km": 3.0783434568668437,
+  "W_km": 2.7917679067037473,
+  "mean_slip_m": 0.11256646553887545
+ },
+ "layers": {
+  "mu_GPa": [
+   7.769879381579992,
+   28.100360082335907,
+   41.02605143748963,
+   63.959219040925525
+  ],
+  "lam_GPa": [
+   13.16658767097458,
+   31.3379328798557,
+   40.664380705736775,
+   65.44326482164864
+  ],
+  "rho": [
+   2231.6378894998693,
+   2661.5146685966015,
+   2848.4993831648044,
+   3208.0638441713477
+  ],
+  "levels_at_walls": [
+   0.0,
+   -2.12121337925403,
+   -9.547795405280711,
+   -24.788382490741004,
+   -40.0
+  ],
+  "interface_2_3_flat_km": 12.411007776044826
+ },
+ "receiver": {
+  "normal": [
+   0.5282709845707848,
+   0.568487284626058,
+   0.6306758074312863
+  ],
+  "slip": [
+   -0.06326166082085342,
+   -0.7143618954997467,
+   0.6969110736157063
+  ],
+  "friction": 0.4
+ },
+ "levels": {
+  "dcfs": [
+   0.03,
+   0.1,
+   0.3,
+   1.0
+  ],
+  "von_mises": [
+   0.1,
+   0.3,
+   1.0,
+   3.0
+  ]
+ },
+ "files": {
+  "fault": {
+   "file": "fault.bin",
+   "bytes": 20908,
+   "sha256": "03f7b2caab3d4e5c6d34324544684c51a8968c4a45004342702472170e23912c",
+   "vertices": 521,
+   "triangles": 916,
+   "slip_max_m": 0.34165902999050374
+  },
+  "layers": {
+   "file": "layers.bin",
+   "bytes": 59339,
+   "sha256": "99f8de7d9610c75c87f9a9d1692d3735e488916c47396f9f3ec2acce785bfb87",
+   "vertices": 1631,
+   "triangles": 3059
+  },
+  "aftershocks": {
+   "file": "aftershocks.json",
+   "count": 87
+  },
+  "coast": {
+   "file": "coast.json",
+   "lines": 1
+  }
+ },
+ "shells": [
+  {
+   "file": "shell_layers_dcfs_p0.03.bin",
+   "bytes": 868704,
+   "sha256": "bc1ff4b90f74e54c50b36e09aa5eb417c15bdfc4f2cae5075de9e6b70ccd96d1",
+   "model": "layers",
+   "scalar": "dcfs",
+   "level_MPa": 0.03,
+   "vertices": 24132,
+   "triangles": 48260
+  },
+  {
+   "file": "shell_layers_dcfs_m0.03.bin",
+   "bytes": 771888,
+   "sha256": "e0ad0ee4291ff08b2f2305c2d1caccaba06d226a059b7fbfdea821fcbb74ea80",
+   "model": "layers",
+   "scalar": "dcfs",
+   "level_MPa": -0.03,
+   "vertices": 21448,
+   "triangles": 42876
+  },
+  {
+   "file": "shell_layers_dcfs_p0.1.bin",
+   "bytes": 374040,
+   "sha256": "ffc0bd9c553bbb69292601b5e3418b56844a9df8a71de395d0c36fc02aee63cd",
+   "model": "layers",
+   "scalar": "dcfs",
+   "level_MPa": 0.1,
+   "vertices": 10390,
+   "triangles": 20780
+  },
+  {
+   "file": "shell_layers_dcfs_m0.1.bin",
+   "bytes": 348648,
+   "sha256": "110cb4d36b143bb7aa1e104493d675beb670f29af1e4360979eabc04e3725d4c",
+   "model": "layers",
+   "scalar": "dcfs",
+   "level_MPa": -0.1,
+   "vertices": 9690,
+   "triangles": 19364
+  },
+  {
+   "file": "shell_layers_dcfs_p0.3.bin",
+   "bytes": 143616,
+   "sha256": "3449c7a00447ea936e373fa669e59bd86939b7bc5b4eb1892fa24425a1fd83dc",
+   "model": "layers",
+   "scalar": "dcfs",
+   "level_MPa": 0.3,
+   "vertices": 3988,
+   "triangles": 7980
+  },
+  {
+   "file": "shell_layers_dcfs_m0.3.bin",
+   "bytes": 159840,
+   "sha256": "16700f9894fa7b117276fc1e3b8e589f6434f7fd5c9b8d7cea16f576c4c37da5",
+   "model": "layers",
+   "scalar": "dcfs",
+   "level_MPa": -0.3,
+   "vertices": 4444,
+   "triangles": 8876
+  },
+  {
+   "file": "shell_layers_dcfs_p1.bin",
+   "bytes": 31488,
+   "sha256": "2cfa1467bc26c3573774517b7fdc664df13657ff539deb89b810e64b0a4bc72e",
+   "model": "layers",
+   "scalar": "dcfs",
+   "level_MPa": 1.0,
+   "vertices": 896,
+   "triangles": 1728
+  },
+  {
+   "file": "shell_layers_dcfs_m1.bin",
+   "bytes": 63504,
+   "sha256": "4be4a19b5801f1f46c3f2257744d2ad3cabc64e6e6ab6f8433daf361550c38e4",
+   "model": "layers",
+   "scalar": "dcfs",
+   "level_MPa": -1.0,
+   "vertices": 1768,
+   "triangles": 3524
+  },
+  {
+   "file": "shell_layers_von_mises_p0.1.bin",
+   "bytes": 784248,
+   "sha256": "82b057b7bb4045ca86ddd8a3042eb889a5a7724e5e8a70361399948e3de00fdb",
+   "model": "layers",
+   "scalar": "von_mises",
+   "level_MPa": 0.1,
+   "vertices": 21786,
+   "triangles": 43568
+  },
+  {
+   "file": "shell_layers_von_mises_p0.3.bin",
+   "bytes": 371616,
+   "sha256": "ecc2cbf8d92ac37d1d01c0bcdee32907fe8f944f18b13a5190f506acd4b90026",
+   "model": "layers",
+   "scalar": "von_mises",
+   "level_MPa": 0.3,
+   "vertices": 10328,
+   "triangles": 20640
+  },
+  {
+   "file": "shell_layers_von_mises_p1.bin",
+   "bytes": 158784,
+   "sha256": "f1c4949921ade4b8b8b43dcbf89cc8dc6018c53fd771610e2228d0f4b229dd47",
+   "model": "layers",
+   "scalar": "von_mises",
+   "level_MPa": 1.0,
+   "vertices": 4412,
+   "triangles": 8820
+  },
+  {
+   "file": "shell_layers_von_mises_p3.bin",
+   "bytes": 74280,
+   "sha256": "73c5d0d3498ddd3d2c92f67fad14bd22d1d81a750b1e47d68e92f1c746176131",
+   "model": "layers",
+   "scalar": "von_mises",
+   "level_MPa": 3.0,
+   "vertices": 2066,
+   "triangles": 4124
+  },
+  {
+   "file": "shell_homog_dcfs_p0.03.bin",
+   "bytes": 903288,
+   "sha256": "975866cfd5ea47549a7505f83ce9defe724cbb1bc0daaa0f1fecb298ca2951c6",
+   "model": "homog",
+   "scalar": "dcfs",
+   "level_MPa": 0.03,
+   "vertices": 25090,
+   "triangles": 50184
+  },
+  {
+   "file": "shell_homog_dcfs_m0.03.bin",
+   "bytes": 794544,
+   "sha256": "3905b3cedb9f428b74008850eeb95f5e60d7643dc0b13ada1ff0cb4ada05e8f9",
+   "model": "homog",
+   "scalar": "dcfs",
+   "level_MPa": -0.03,
+   "vertices": 22076,
+   "triangles": 44136
+  },
+  {
+   "file": "shell_homog_dcfs_p0.1.bin",
+   "bytes": 387792,
+   "sha256": "f9b2c64128357427e6d10b1d427a22cbcd5c07f19db93bb1aeba980a0cfe6e25",
+   "model": "homog",
+   "scalar": "dcfs",
+   "level_MPa": 0.1,
+   "vertices": 10772,
+   "triangles": 21544
+  },
+  {
+   "file": "shell_homog_dcfs_m0.1.bin",
+   "bytes": 357000,
+   "sha256": "ee1d0f572e788338cdafd0a0b5771ea1cbcc6a1ba0f9417a8817eef16e358c62",
+   "model": "homog",
+   "scalar": "dcfs",
+   "level_MPa": -0.1,
+   "vertices": 9922,
+   "triangles": 19828
+  },
+  {
+   "file": "shell_homog_dcfs_p0.3.bin",
+   "bytes": 148416,
+   "sha256": "3a1ed025884b8edaf1c06853fd25d712e65cdd59fb9a42cb2a6c1d2b6a6d0174",
+   "model": "homog",
+   "scalar": "dcfs",
+   "level_MPa": 0.3,
+   "vertices": 4124,
+   "triangles": 8244
+  },
+  {
+   "file": "shell_homog_dcfs_m0.3.bin",
+   "bytes": 167304,
+   "sha256": "c0e8006725377592684526fd92bbb0e6f08167195976864e0a985fdc1dd1c29d",
+   "model": "homog",
+   "scalar": "dcfs",
+   "level_MPa": -0.3,
+   "vertices": 4650,
+   "triangles": 9292
+  },
+  {
+   "file": "shell_homog_dcfs_p1.bin",
+   "bytes": 33312,
+   "sha256": "7657b0c1e3bde1c3ac2c02432fb1be541cadb4e3f76ac952111e316d93a14d97",
+   "model": "homog",
+   "scalar": "dcfs",
+   "level_MPa": 1.0,
+   "vertices": 944,
+   "triangles": 1832
+  },
+  {
+   "file": "shell_homog_dcfs_m1.bin",
+   "bytes": 66816,
+   "sha256": "099ec99b96b543e05d3e75e16bf332eb90b74b14dad4eabbe73d367dbb784aa5",
+   "model": "homog",
+   "scalar": "dcfs",
+   "level_MPa": -1.0,
+   "vertices": 1860,
+   "triangles": 3708
+  },
+  {
+   "file": "shell_homog_von_mises_p0.1.bin",
+   "bytes": 782016,
+   "sha256": "63a080c59bc90f2a8b89ad0cfc60bccc881abf54ac1818e0ece0f6fe0968c0a4",
+   "model": "homog",
+   "scalar": "von_mises",
+   "level_MPa": 0.1,
+   "vertices": 21724,
+   "triangles": 43444
+  },
+  {
+   "file": "shell_homog_von_mises_p0.3.bin",
+   "bytes": 373704,
+   "sha256": "b24efa2c0564a7c4657588176ec0bdeabdbe251c847a7944d9f1bf25523ce313",
+   "model": "homog",
+   "scalar": "von_mises",
+   "level_MPa": 0.3,
+   "vertices": 10386,
+   "triangles": 20756
+  },
+  {
+   "file": "shell_homog_von_mises_p1.bin",
+   "bytes": 158856,
+   "sha256": "61b0300b730e2c98696a6b7d7ecaf525da573417fedfb4843c8497c39189c5cf",
+   "model": "homog",
+   "scalar": "von_mises",
+   "level_MPa": 1.0,
+   "vertices": 4414,
+   "triangles": 8824
+  },
+  {
+   "file": "shell_homog_von_mises_p3.bin",
+   "bytes": 78096,
+   "sha256": "0c4088d9f2e239c34fd95520a27bd4ec290e7956bf918d52ca1db0d95d223b02",
+   "model": "homog",
+   "scalar": "von_mises",
+   "level_MPa": 3.0,
+   "vertices": 2172,
+   "triangles": 4336
+  }
+ ]
+}

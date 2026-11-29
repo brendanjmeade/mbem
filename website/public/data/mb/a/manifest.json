@@ -3,6 +3,7 @@
  "units": "km, MPa, m",
  "axis_up": "z",
  "view_half_km": 10.0,
+ "plane": "a",
  "event": {
   "id": "ci41581136",
   "time": "2026-11-28T17:30:29.73Z",

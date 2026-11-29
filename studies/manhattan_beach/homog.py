@@ -4,7 +4,7 @@ shape, slip scaled to the same moment; for a fixed moment the stress of a
 uniform medium does not depend on mu, only on nu (taken 0.25).
 
   python homog.py aftershocks|grid [--half 10 --dx 0.25 --zmin -24]
-Writes ../out/homog/stress_<what>.npz in field.py's format (GPa).
+Writes ROOT/out/homog/stress_<what>.npz (plane b: out/homog_plane2) in field.py's format (GPa).
 """
 import argparse, json
 from pathlib import Path
@@ -13,12 +13,13 @@ import cutde.halfspace as hs
 import cutde.geometry as cg
 import model as md, catalog
 
-from paths import ROOT
+from paths import ROOT, mesh_path, homog_dir
 NU = 0.25
 MU_REF = 30.0            # GPa; any value: the field at fixed moment is mu-free
 
 
-def source(mesh=ROOT / "mesh/la_s1.npz"):
+def source(mesh=None):
+    mesh = mesh or mesh_path()
     M, B, meta = md.load(mesh)
     tris, slip, mu_area = [], [], 0.0
     for k, mu in (("fault_up", meta["mu"][1]), ("fault_lo", meta["mu"][2])):
@@ -64,6 +65,6 @@ if __name__ == "__main__":
         pts = np.c_[X.ravel(), Y.ravel(), Z.ravel()]
         out.update(x=xs, y=xs, z=zs)
     out.update(points=pts, sigma=stress(pts, tris, slip) * 1.0)    # GPa (MU_REF in GPa, slip in km)
-    d = ROOT / "out/homog"; d.mkdir(parents=True, exist_ok=True)
+    d = homog_dir(); d.mkdir(parents=True, exist_ok=True)
     np.savez(d / f"stress_{a.tag or a.what}.npz", **out)
     print("->", d / f"stress_{a.tag or a.what}.npz", len(pts))

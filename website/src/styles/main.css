@@ -142,3 +142,29 @@ button:disabled { opacity: .5; cursor: default; }
   .main { width: 100%; }
   .stage { aspect-ratio: 4 / 3; }
 }
+
+/* The Manhattan Beach viewer (viz/quake.ts): two rows of controls around a
+   stage, a legend line saying what is drawn, and a status line. */
+#quake { margin-bottom: 14px; }
+#quake .panel {
+  display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;
+  margin: 10px 0; font-size: 13px;
+}
+#quake .panel label { display: flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; }
+#quake .panel label > span:first-child, #quake .panel .lbl { color: var(--fg-dim); }
+#quake .panel select { font: inherit; font-size: 13px; padding: 2px 4px; max-width: 100%; min-width: 0; }
+#quake .panel input[type="range"] { width: 130px; }
+#quake .panel .val { color: var(--fg-dim); min-width: 52px; font-variant-numeric: tabular-nums; }
+#quake .grp { display: inline-flex; align-items: center; gap: 6px; }
+#quake .btns { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+#quake .btns button { font-size: 12px; padding: 3px 8px; }
+#quake .legend { font-size: 13px; color: var(--fg-dim); margin: 8px 0 0; line-height: 1.45; }
+#quake .status { font-size: 13px; color: var(--fg-dim); margin-top: 4px; }
+.cap { font-size: 13px; color: var(--fg-dim); }
+.cap code { font-size: 12px; overflow-wrap: anywhere; }
+/* One line of nav on a phone, scrolled sideways if it must be, so it never
+   wraps under the fixed bar's height and over the page title. */
+@media (max-width: 760px) {
+  nav.top { white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+  nav.top::-webkit-scrollbar { display: none; }
+}

@@ -1,0 +1,311 @@
+---
+import Base from "../layouts/Base.astro";
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+const sections = [
+  { id: "the-earthquake", label: "The earthquake" },
+  { id: "the-earth-model", label: "The earth model" },
+  { id: "the-calculation", label: "The calculation" },
+  { id: "the-field", label: "The field" },
+  { id: "aftershocks-and-stress", label: "Aftershocks and stress" },
+  { id: "what-this-is-and-is-not", label: "What this is, and is not" },
+  { id: "reproducing-it", label: "Reproducing it" },
+];
+---
+<Base
+  title="mbem — Manhattan Beach M5.0"
+  description="The static stress change of the 28 November 2026 M5.0 near Manhattan Beach, California, in a four-material earth cut from CVM-H, and how its aftershocks sit in it."
+  current="manhattan-beach"
+>
+  <Fragment slot="sidebar">
+    <h1>Manhattan Beach M5.0<span class="sub">static stress change in a four-material earth, and its aftershocks</span></h1>
+    <nav class="toc">
+      <h3>Contents</h3>
+      <ol>
+        {sections.map((s) => (
+          <li><a href={`#${s.id}`}>{s.label}</a></li>
+        ))}
+      </ol>
+    </nav>
+    <hr />
+    <p class="contact">
+      Computed on 28&ndash;29 November 2026, eight hours after the earthquake. Every
+      number on this page is printed by the scripts in
+      <code>studies/manhattan_beach/</code>; the figures and the viewer's data are
+      their output, committed with the page.
+    </p>
+  </Fragment>
+
+  <div id="quake">
+    <div class="panel">
+      <label data-ctl="model"><span>earth</span></label>
+      <label data-ctl="scalar"><span>shells</span></label>
+      <label data-ctl="levels"><span>levels</span></label>
+    </div>
+    <div data-canvas class="stage" aria-label="The rupture of the Manhattan Beach earthquake, its aftershocks, the interfaces of the four-material earth and nested shells of the static stress change around them"></div>
+    <p data-legend class="legend"></p>
+    <div class="panel">
+      <label data-ctl="colour"><span>aftershocks</span></label>
+      <label data-ctl="layers"><span>interfaces</span></label>
+      <label data-ctl="cut" class="rng"><span>cut</span></label>
+      <span class="grp"><span class="lbl">view</span><span class="btns" data-ctl="view"></span></span>
+    </div>
+    <p data-status class="status">loading&hellip;</p>
+  </div>
+  <p class="cap">
+    Drag to orbit, scroll to zoom. The viewer's state is kept in the query
+    string, so a view is a link:
+    <code>?model=homog&amp;scalar=vm&amp;levels=1&amp;cut=0&amp;view=cross&amp;colour=time&amp;layers=0</code>.
+  </p>
+
+  <h2 id="the-earthquake">The earthquake</h2>
+    <p>
+    USGS event <a href="https://earthquake.usgs.gov/earthquakes/eventpage/ci41581136/executive">ci41581136</a>:
+    <i>M</i><sub>w</sub>&nbsp;5.01, 28 November 2026 at 17:30:29.73&nbsp;UTC,
+    33.857&deg;N 118.460&deg;W, 12.8&nbsp;km deep, under Santa Monica Bay 5&nbsp;km
+    southwest of Manhattan Beach. The Southern California Seismic Network's moment
+    tensor (TMTS, reviewed, the event's preferred one) has a scalar moment of
+    3.72&times;10<sup>16</sup>&nbsp;N&nbsp;m, 92&nbsp;% double couple, a P axis
+    almost horizontal and north&ndash;south (plunge 3&deg;) and a T axis almost
+    vertical (70&deg;): reverse faulting on planes striking west-northwest. Its
+    nodal planes are 95.0&deg;/45.8&deg;/61.6&deg; and
+    312.9&deg;/50.9&deg;/116.1&deg; (strike/dip/rake); the USGS W-phase tensor
+    (<i>M</i><sub>ww</sub>&nbsp;5.1) is close, 106&deg;/48&deg;/78&deg; and
+    303&deg;/43&deg;/103&deg;.
+  </p>
+  <p>
+    The first 87 aftershocks in the USGS catalogue (8 hours, <i>M</i>&nbsp;1.5&ndash;4.5,
+    the largest an <i>M</i>&nbsp;4.5 2.2&nbsp;hours after the mainshock) form a cloud
+    elongated along 95&deg;. The plane that fits them best lies 26&deg; from the first
+    nodal plane and 67&deg; from the second, so the rupture is taken on the first: it
+    dips 46&deg; to the south-southwest. That choice is the only thing the aftershocks
+    decide. There is no finite-fault model for an earthquake this small, so the rupture
+    is a Wells &amp; Coppersmith (1994) reverse-fault rectangle, 3.08&nbsp;km along
+    strike and 2.79&nbsp;km down dip, centred on the hypocentre, with slip that tapers
+    smoothly to zero at its edges (a Gaussian of a third of a side, less its edge value,
+    along strike and dip) and adds up to the scalar moment: 0.11&nbsp;m on average,
+    0.34&nbsp;m at the centre. In a uniform half-space that rupture drops the shear
+    stress by 6.1&nbsp;MPa on average (weighted by slip); uniform slip on the same
+    rectangle would drop it by 5.0.
+  </p>
+
+  <h2 id="the-earth-model">The earth model</h2>
+    <p>
+    The material is SCEC's <a href="https://github.com/SCECcode/cvmh">CVM-H 15.1.1</a>
+    (Shaw et al. 2015), one of the models <a href="https://southern.scec.org/software/ucvm">UCVM</a>
+    serves, queried with the model's own query program (geotechnical layer off) on a
+    1&nbsp;km grid to 40&nbsp;km below the local ground or sea floor, 1.48&nbsp;million
+    points. Its shear modulus &mu;&nbsp;=&nbsp;&rho;<i>V</i><sub>s</sub><sup>2</sup>
+    within 40&nbsp;km of the epicentre is clustered into four values (one-dimensional
+    k-means, weighted by volume). Every map column is then cut into four layers in
+    order of depth by the least-squares fit of a staircase with those four values,
+    which absorbs a velocity inversion instead of following it, and the four values
+    are re-taken as the means of what the layers hold, until nothing moves.
+  </p>
+  <table class="tbl">
+    <thead><tr><th>layer</th><th>&mu; (GPa)</th><th>&lambda; (GPa)</th><th>&nu;</th><th>&rho; (kg/m<sup>3</sup>)</th><th>under the epicentre</th></tr></thead>
+    <tbody>
+      <tr><td>sediments</td><td>7.8</td><td>13.2</td><td>0.31</td><td>2232</td><td>0&ndash;2.9&nbsp;km</td></tr>
+      <tr><td>upper crust</td><td>28.1</td><td>31.3</td><td>0.26</td><td>2662</td><td>2.9&ndash;12.4&nbsp;km</td></tr>
+      <tr><td>lower crust</td><td>41.0</td><td>40.7</td><td>0.25</td><td>2848</td><td>12.4&ndash;25.2&nbsp;km</td></tr>
+      <tr><td>mantle</td><td>64.0</td><td>65.4</td><td>0.25</td><td>3208</td><td>below 25.2&nbsp;km</td></tr>
+    </tbody>
+  </table>
+  <p>
+    The four values miss CVM-H's &mu; by 10&nbsp;% rms. Each interface is smoothed over
+    1.5&nbsp;km, every layer is kept at least 1&nbsp;km thick (which thickens the
+    sediments only more than 10&nbsp;km from the epicentre), and toward the box's walls
+    the interfaces blend to constant depths. One thing the quantization does is
+    unavoidable and matters: CVM-H's &mu; rises smoothly from 31 to 42&nbsp;GPa between
+    10 and 20&nbsp;km, and the step between the upper- and lower-crust values lands at
+    12.4&nbsp;km, the hypocentre's depth. The rupture crosses it. Within 4&nbsp;km of the
+    epicentre that interface is made flat at its mean depth there (it varied by
+    0.8&nbsp;km), so it cuts the fault plane on a straight line, and the fault is two
+    faults, one in each layer, meeting on that line with the same slip function; the
+    moment counts each part with its own &mu;.
+  </p>
+  <figure>
+    <img src={`${base}figures/mb_earth.png`} alt="A south-north section through the epicentre of CVM-H's shear modulus and of its four-layer version, and the profile under the epicentre." loading="lazy" />
+    <figcaption><b>a</b>, CVM-H's shear modulus on a south&ndash;north section through the epicentre, the hypocentre starred, with the interfaces of the four-layer model in white. <b>b</b>, the same section with the four values. <b>c</b>, under the epicentre: CVM-H (grey) and the four values (blue); dashed, the hypocentre's depth.</figcaption>
+  </figure>
+
+  <h2 id="the-calculation">The calculation</h2>
+    <p>
+    Four regions, one per layer, in an 80&nbsp;&times;&nbsp;80&nbsp;&times;&nbsp;40&nbsp;km
+    box with a flat free surface and clamped walls and base. Each interface is a
+    boundary-element surface shared by the two regions it separates, and the rupture
+    is a prescribed-slip fault inside its region. Elements grade from 0.2&nbsp;km where
+    a surface passes the rupture to 3.5&nbsp;km far from it, and the upper/lower-crust
+    interface is meshed along the line the fault cuts it on, vertex for vertex with the
+    fault: 14,938 triangles, 918 of them on the fault at 0.15&nbsp;km, 68,490 unknowns,
+    one dense LU in double precision (11&nbsp;s to assemble, 165&nbsp;s to factor and
+    solve). Stress is the elastic part (the eigenstress every mollified jump carries is
+    subtracted), read near a face from a continuous displacement (see
+    <a href={`${base}concepts/`}>Concepts</a>).
+  </p>
+  <p>
+    Two checks. The same mesh with one material everywhere, against
+    <a href="https://github.com/tbenthompson/cutde">cutde</a>'s exact half-space
+    solution for the same triangles and slip (Nikkhoo &amp; Walter 2015): at the
+    aftershocks the stress tensors differ by 1.2&nbsp;% (median; 2.3&nbsp;% at the 90th
+    percentile), &Delta;CFS by 1.3&nbsp;% rms, and no &Delta;CFS changes sign. And a
+    coarser mesh (31,938 unknowns): &Delta;CFS at the aftershocks moves by 1.2&nbsp;%
+    (median) and one aftershock of 86 changes sign.
+  </p>
+
+  <h2 id="the-field">The field</h2>
+    <p>
+    &Delta;CFS is the change in Coulomb failure stress on planes parallel to the
+    rupture, resolved in its slip direction: &Delta;&tau; + 0.4&nbsp;&Delta;&sigma;<sub>n</sub>,
+    unclamping positive. Von Mises is &radic;(3&nbsp;<i>J</i><sub>2</sub>) of the stress
+    change, which needs no receiver. Across strike, &Delta;CFS has the four-lobed
+    pattern of a dip-slip rupture: a stress shadow above and below the middle of the
+    slip, and positive lobes off its up-dip and down-dip edges. In map view, at 11&nbsp;km,
+    the shadow sits over the rupture and the positive lobes wrap its ends. Von Mises is
+    largest on the slip and falls off in every direction, to 0.1&nbsp;MPa about 5&nbsp;km
+    out. On the grid, &Delta;CFS reaches &plusmn;27&nbsp;MPa and von Mises 48&nbsp;MPa
+    within a quarter of a kilometre of the slip.
+  </p>
+  <p>
+    The four materials change the shape little and the size more. At the aftershocks
+    &Delta;CFS is 13&nbsp;% smaller (median ratio 0.87) and von Mises 18&nbsp;% smaller
+    than in a homogeneous half-space with the same rupture and moment, and two
+    aftershocks change sign. The soft sediments carry less stress, so the lobes fade in
+    the top few kilometres. Every shell that crosses an interface kinks, because traction
+    is continuous across an interface but the stress components along it are not. The
+    one at 12.4&nbsp;km runs through the aftershock zone.
+  </p>
+  <figure>
+    <img src={`${base}figures/mb_field.png`} alt="Sections and maps of the Coulomb stress change and the von Mises stress, four layers beside a homogeneous half-space, with the aftershocks." loading="lazy" />
+    <figcaption>&Delta;CFS (<b>a</b>, <b>b</b>, <b>e</b>, <b>f</b>; symmetric log scale, linear within &plusmn;0.01&nbsp;MPa) and von Mises (<b>c</b>, <b>d</b>, <b>g</b>, <b>h</b>; log scale) in the four-layer model (left) and in a homogeneous half-space with the same rupture and moment (right): a section across strike through the hypocentre, looking along strike with 185&deg; to the right, and a map at 11&nbsp;km depth. Black: the rupture. Circles: the aftershocks within 1.5&nbsp;km of the section, or of the map's depth. Dotted: 12.4&nbsp;km, where the upper/lower-crust interface crosses the rupture. To the northeast that interface rises through 11&nbsp;km, and the four-layer maps kink where it does.</figcaption>
+  </figure>
+
+  <h2 id="aftershocks-and-stress">Aftershocks and stress</h2>
+    <p>
+    The USGS catalogue held 87 aftershocks at 01:55&nbsp;UTC on 29 November, 8.1&nbsp;hours
+    after the mainshock: <i>M</i>&nbsp;1.5&ndash;4.5, all within 4.1&nbsp;km of the
+    epicentre. Of these, 86 lie in the volume the statistics use: the grid, 20&nbsp;&times;&nbsp;20&nbsp;km
+    and 0.25&ndash;24&nbsp;km deep, sampled every 0.25&nbsp;km. Three questions are asked
+    of &Delta;CFS, of von Mises, and of distance alone: closeness to the slipped
+    surface is the predictor a stress metric has to beat.
+  </p>
+  <p>
+    <b>Sign.</b> &Delta;CFS is positive at 58 of the 86 aftershocks (67&nbsp;%). That reads
+    like support until one counts the volume: &Delta;CFS is positive in 68&nbsp;% of it, and
+    in 65&nbsp;% of the volume within 5&nbsp;km of the rupture. Here the sign alone carries no
+    information (binomial <i>p</i>&nbsp;=&nbsp;0.74).
+  </p>
+  <table class="tbl">
+    <thead><tr><th></th><th>AUC, points</th><th>90&nbsp;% bootstrap</th><th>AUC, 1&nbsp;km cells</th><th>AUC within distance shells</th></tr></thead>
+    <tbody>
+      <tr><td>&Delta;CFS</td><td>0.66</td><td>0.58&ndash;0.75</td><td>0.66</td><td>0.56 (0.50&ndash;0.62)</td></tr>
+      <tr><td>von Mises</td><td>0.98</td><td>0.978&ndash;0.986</td><td>0.98</td><td>0.58 (0.53&ndash;0.62)</td></tr>
+      <tr><td>closeness to the rupture</td><td>0.99</td><td>0.985&ndash;0.990</td><td>0.98</td><td>&mdash;</td></tr>
+    </tbody>
+  </table>
+  <p>
+    <b>Rank.</b> The area under the ROC curve (AUC) is the probability that a metric is
+    larger at an aftershock than at a random point of the volume: 0.5 means no
+    association, more means positive, less negative. On points, and on 1&nbsp;km cells
+    (the ROC of Meade et al. 2017 and DeVries et al. 2018; 47 of 9,600 cells hold an
+    aftershock), both metrics are positively correlated with where the aftershocks are,
+    von Mises strongly: 0.98 against 0.66. Jittering every location by its catalogue
+    error moves these less than resampling the aftershocks does.
+  </p>
+  <p>
+    <b>Beyond distance.</b> Von Mises grows toward the rupture and the aftershocks are
+    near it, so its 0.98 mostly restates proximity: closeness alone scores 0.99. Within
+    shells of equal distance from the rupture, both metrics say little, 0.56 and 0.58
+    with intervals that reach 0.5. The shells differ from each other in an instructive
+    way. Within a kilometre of the rupture, aftershocks sit where &Delta;CFS is
+    <i>lower</i> than elsewhere at that distance (AUC 0.38 and 0.28): inside the modelled
+    stress shadow, which a smooth assumed slip puts there and a real, patchy one need
+    not. From 1 to 3&nbsp;km, &Delta;CFS is positively associated (0.59 and 0.72). Von
+    Mises runs the other way: positive close in (0.70) and neutral by 2&ndash;3&nbsp;km
+    (0.50).
+  </p>
+  <p>
+    <b>Robustness.</b> The numbers barely move before the <i>M</i>&nbsp;4.5 (38 events)
+    and after it (48), for <i>M</i>&nbsp;&ge;&nbsp;2 (40), or in the homogeneous half-space
+    (&Delta;CFS 0.65, von Mises 0.98, within distance 0.57 and 0.60). Taking the other
+    nodal plane as the rupture and as the receivers does not change them either (0.63,
+    0.98, within distance 0.52 and 0.57).
+  </p>
+  <p>
+    So the aftershocks are positively correlated with both metrics, and with von Mises
+    much more strongly. At this scale and this early, most of that is proximity to the
+    rupture. The four materials change the stress at the aftershocks by 13&ndash;18&nbsp;%
+    and the correlations hardly at all.
+  </p>
+  <figure>
+    <img src={`${base}figures/mb_roc.png`} alt="ROC curves, the distribution of the Coulomb stress change at the aftershocks against the volume, and the ROC area within shells of distance from the rupture." loading="lazy" />
+    <figcaption><b>a</b>, ROC of 1&nbsp;km cells (a cell is positive if it holds an aftershock) for &Delta;CFS, von Mises and closeness to the rupture, with each one's AUC; solid, four layers; dashed, homogeneous. <b>b</b>, &Delta;CFS at the aftershocks against &Delta;CFS over the volume within 5&nbsp;km of the rupture. <b>c</b>, the AUC within shells of distance from the rupture; solid, four layers; dashed, homogeneous.</figcaption>
+  </figure>
+
+  <h2 id="what-this-is-and-is-not">What this is, and is not</h2>
+    <ul>
+    <li><b>Static, elastic and linear.</b> One earthquake's stress change as a function
+      of position: no pore pressure, no afterslip, no viscous relaxation, and nothing
+      from the aftershocks themselves, though seven of them are <i>M</i>&nbsp;3.5 or
+      larger and the <i>M</i>&nbsp;4.5 came 2.2&nbsp;hours in.</li>
+    <li><b>The rupture is assumed.</b> A scaling-law rectangle with a smooth taper on a
+      plane chosen by the aftershocks. Within a kilometre or two of it, &Delta;CFS depends
+      on that assumption more than on anything else here, and that is where most of the
+      aftershocks are.</li>
+    <li><b>The earth is four numbers.</b> The quantization the request asked for puts a
+      step in &mu; at the hypocentre's depth; CVM-H has a gradient there. Stress
+      components parallel to an interface jump across it, and the shells show the kink.
+      The free surface is flat (the sea floor here is 73&nbsp;m down).</li>
+    <li><b>One receiver orientation.</b> Mainshock-parallel planes, friction 0.4. The
+      aftershocks' own mechanisms are not used.</li>
+    <li><b>An early catalogue.</b> 87 events in 8 hours, most located
+      automatically, with median errors of 0.29&nbsp;km horizontally and 0.45&nbsp;km in
+      depth: comparable to the rupture's size.</li>
+    <li><b>Association, not cause.</b> The aftershocks sit within 4&nbsp;km of a 3&nbsp;km
+      rupture, so any measure that grows toward the rupture scores well. That is why
+      distance alone is in every table.</li>
+  </ul>
+
+  <h2 id="reproducing-it">Reproducing it</h2>
+  <p>
+    The scripts are in <code>studies/manhattan_beach/</code>, and they keep everything
+    they download and make in the gitignored <code>runs/manhattan_beach/</code>.
+    <code>fetch.py</code> takes the downloads: the event record and the aftershocks
+    from USGS ComCat's FDSN service, and CVM-H from SCEC's server (the archive UCVM's
+    setup list names, checked against its md5, and its 23 data files, 1.5&nbsp;GB),
+    built standalone with its own autotools. Its docstring gives the order the rest run
+    in. Every solve is mbem on <code>main</code>. The catalogue is whatever ComCat holds
+    when it is fetched; the numbers here are from the one fetched at 01:55&nbsp;UTC on
+    29 November.
+  </p>
+  <pre><code>cd studies/manhattan_beach
+python fetch.py usgs; python fetch.py cvmh
+python cvm_grid.py 60 1 $ROOT/data/cvm_60km_1km.npz   # CVM-H on a 1 km grid
+python quantize.py                                    # four values, four layers
+python build_mesh.py 1 $ROOT/mesh/la_s1.npz           # surfaces, walls, the split rupture
+python solve.py $ROOT/mesh/la_s1.npz $ROOT/out/v1_s1  # 68,490 unknowns, dense LU
+python field.py $ROOT/out/v1_s1 aftershocks; python field.py $ROOT/out/v1_s1 grid
+python homog.py aftershocks; python homog.py grid     # the homogeneous half-space
+python analysis.py $ROOT/out/v1_s1 --homog $ROOT/out/homog
+python web.py $ROOT/out/v1_s1 $ROOT/out/homog ../../website/public/data/mb</code></pre>
+  <p>
+    <code>$ROOT</code> is <code>runs/manhattan_beach</code>. The uniform twin and its
+    cutde check are <code>solve.py</code> with <code>--uniform&nbsp;30&nbsp;30</code>,
+    then <code>check_cutde.py</code>. With <code>LA_PLANE=2</code> set from
+    <code>build_mesh.py</code> on, the other nodal plane is the rupture and the
+    receivers. The grid takes 17&nbsp;minutes, the solve three; the rest takes seconds
+    to minutes.
+  </p>
+
+  <script>
+    import { startQuake } from "../viz/quake";
+    void startQuake(document.getElementById("quake")!, import.meta.env.BASE_URL);
+  </script>
+</Base>
+
+<style>
+  .tbl { border-collapse: collapse; margin: 0.8em 0 1.2em; font-size: 0.92em; }
+  .tbl th, .tbl td { padding: 0.25em 0.8em 0.25em 0; text-align: left; border-bottom: 1px solid #e4e4e4; }
+  .tbl th { font-weight: 600; }
+  pre { overflow-x: auto; font-size: 0.85em; line-height: 1.45; }
+  figure img { max-width: 100%; height: auto; }
+</style>

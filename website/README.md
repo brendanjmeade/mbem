@@ -12,6 +12,10 @@ Built with [Astro](https://astro.build/). Pages:
 - `/concepts/` — how the method works (content in `src/content/concepts.mdx`)
 - `/examples/` — three slices through the solution, with the near-boundary
   quality threshold
+- `/manhattan-beach/` — the static stress change of the 2026-11-28 M5.0 in a
+  four-layer earth cut from CVM-H, its aftershocks, and a 3-D viewer of stress
+  shells; its data (`public/data/mb/`) and figures are made by
+  `studies/manhattan_beach/`, not by `mbem sample`
 
 ## Development
 

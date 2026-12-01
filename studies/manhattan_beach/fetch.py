@@ -9,6 +9,8 @@ folder of its own; nothing downloaded is executed except CVM-H's own build.
                            server, then built standalone into ROOT/build (gcc and
                            autotools; its own unit tests may not compile and are
                            not needed: ``src/vx_lite`` is what is used)
+  python fetch.py cfm      SCEC's Community Fault Model 7.0, the archive on Zenodo
+                           (120 MB, md5-checked), kept zipped: cfm.py reads it
 
 Then, from this folder:
   python cvm_grid.py 60 1 $ROOT/data/cvm_60km_1km.npz
@@ -24,7 +26,8 @@ Then, from this folder:
   python fig_earth.py; python fig_field.py $ROOT/out/v1_s1 f.png --homog $ROOT/out/homog
   python fig_roc.py $ROOT/out/v1_s1 $ROOT/out/homog r.png
   python web.py $ROOT/out/v1_s1 $ROOT/out/homog ../../website/public/data/mb/a
-That is plane A. ``LA_PLANE=2`` set before ``build_mesh.py`` and every later
+  python cfm.py ../../website/public/data/mb/cfm
+That is plane A (the faults are the same for both). ``LA_PLANE=2`` set before ``build_mesh.py`` and every later
 step makes plane B the rupture and the receivers (meshes la_plane2_*, runs
 out/plane2_s1 and out/homog_plane2, the viewer's data in data/mb/b).
 """
@@ -44,6 +47,8 @@ CVMH_DATA = ["base@@", "BASE.gts", "BATO.gts", "CVM_CM_TAG@@", "CVM_CM.vo", "CVM
              "CVM_HR_TAG@@", "CVM_HR.vo", "CVM_HR_VP@@", "CVM_HR_VS@@", "CVM_LR.vo", "CVMSM_flags@@",
              "CVMSM_tag66@@", "CVMSM_vp66@@", "CVMSM_vs66@@", "cvm_vs30_wills.hdr", "cvm_vs30_wills.mdl",
              "interfaces.vo", "model_top@@", "moho@@", "MOHO.gts", "topo_dem@@"]
+CFM_ZIP = "https://zenodo.org/records/13685611/files/CFM7.0_release_2024.zip?download=1"
+CFM_MD5 = "861ce170dec50e681b9b164d7cc0d1e5"                 # as Zenodo lists it
 
 
 def get(url, path):
@@ -82,5 +87,13 @@ def cvmh():
     print("built", src / "src/vx_lite")
 
 
+def cfm():
+    z = ROOT / "raw/cfm/CFM7.0_release_2024.zip"
+    if not z.exists():
+        get(CFM_ZIP, z)
+    if hashlib.md5(z.read_bytes()).hexdigest() != CFM_MD5:
+        sys.exit("CFM7.0_release_2024.zip: checksum differs from Zenodo's")
+
+
 if __name__ == "__main__":
-    {"usgs": usgs, "cvmh": cvmh}[sys.argv[1]]()
+    {"usgs": usgs, "cvmh": cvmh, "cfm": cfm}[sys.argv[1]]()

@@ -3,6 +3,7 @@ import Base from "../layouts/Base.astro";
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 const sections = [
   { id: "the-earthquake", label: "The earthquake" },
+  { id: "nearby-faults", label: "Nearby faults" },
   { id: "the-earth-model", label: "The earth model" },
   { id: "the-calculation", label: "The calculation" },
   { id: "the-field", label: "The field" },
@@ -28,7 +29,8 @@ const sections = [
     </nav>
     <hr />
     <p class="contact">
-      Computed on 28&ndash;29 November 2026, eight hours after the earthquake. Every
+      Computed on 28&ndash;29 November 2026, eight hours after the earthquake; the
+      nearby faults added on 30 November. Every
       number on this page is printed by the scripts in
       <code>studies/manhattan_beach/</code>; the figures and the viewer's data are
       their output, committed with the page.
@@ -42,7 +44,7 @@ const sections = [
       <label data-ctl="scalar"><span>shells</span></label>
       <label data-ctl="levels"><span>levels</span></label>
     </div>
-    <div data-canvas class="stage" aria-label="The rupture of the Manhattan Beach earthquake, its aftershocks, the interfaces of the four-material earth and nested shells of the static stress change around them"></div>
+    <div data-canvas class="stage" aria-label="The rupture of the Manhattan Beach earthquake, its aftershocks, the interfaces of the four-material earth, the six nearest faults of SCEC's Community Fault Model and nested shells of the static stress change around them"></div>
     <p data-legend class="legend"></p>
     <div class="panel">
       <label data-ctl="colour"><span>aftershocks</span></label>
@@ -50,12 +52,14 @@ const sections = [
       <label data-ctl="cut" class="rng"><span>cut</span></label>
       <span class="grp"><span class="lbl">view</span><span class="btns" data-ctl="view"></span></span>
     </div>
+    <div class="panel faults" data-ctl="faults"><span class="lbl">CFM faults, nearest first</span></div>
     <p data-status class="status">loading&hellip;</p>
   </div>
   <p class="cap">
     Drag to orbit, scroll to zoom. The viewer's state is kept in the query
     string, so a view is a link:
-    <code>?plane=b&amp;model=homog&amp;scalar=vm&amp;levels=1&amp;cut=0&amp;view=cross&amp;colour=time&amp;layers=0</code>.
+    <code>?plane=b&amp;model=homog&amp;scalar=vm&amp;levels=1&amp;cut=0&amp;view=cross&amp;colour=time&amp;layers=0&amp;faults=101000</code>
+    (<code>faults</code> is a digit per fault, nearest first, 1 shown).
   </p>
 
   <h2 id="the-earthquake">The earthquake</h2>
@@ -90,6 +94,42 @@ const sections = [
     0.34&nbsp;m at the centre. In a uniform half-space that rupture drops the shear
     stress by 6.1&nbsp;MPa on average (weighted by slip), on either plane; uniform slip on
     the same rectangle would drop it by 5.0.
+  </p>
+
+  <h2 id="nearby-faults">Nearby faults</h2>
+  <p>
+    The viewer can show the six faults of SCEC's Community Fault Model
+    (<a href="https://doi.org/10.5281/zenodo.13685611">CFM&nbsp;7.0</a>; Plesch et al.
+    2007) whose surfaces come closest to the hypocentre: the preferred model's
+    triangulated surfaces at their native resolution, the distance measured in three
+    dimensions from the hypocentre to the nearest point of each. The CFM gives them in
+    UTM zone&nbsp;11 on NAD27. They are moved to WGS84 by the three-parameter datum
+    shift, which puts the archive's own fault traces within 1.5&nbsp;m (median, 2.6&nbsp;m
+    at most within 100&nbsp;km) of the WGS84 copies it also gives. Each is drawn in its
+    own colour with its edges outlined, cut at the view box's walls and at sea level, and
+    switched on and off under the viewer.
+  </p>
+  <table class="tbl">
+    <thead><tr><th>fault</th><th>CFM object</th><th>from the hypocentre</th><th>depth</th></tr></thead>
+    <tbody>
+      <tr><td>Palos Verdes fault</td><td><code>OCBA-PVFZ-MULT-Palos_Verdes_fault-CFM6</code></td><td class="n">6.5&nbsp;km</td><td class="n">0&ndash;14.2&nbsp;km</td></tr>
+      <tr><td>Redondo Canyon fault</td><td><code>OCBA-PVFZ-RDNC-Redondo_Canyon_fault-CFM6</code></td><td class="n">6.6&nbsp;km</td><td class="n">0.2&ndash;12.9&nbsp;km</td></tr>
+      <tr><td>Compton Los Alamitos fault (BLDH)</td><td><code>PNRA-CLEP-BLDH-Compton_Los_Alamitos_fault-CFM5</code></td><td class="n">7.2&nbsp;km</td><td class="n">5.2&ndash;11.2&nbsp;km</td></tr>
+      <tr><td>Santa Monica Bay Compton connector</td><td><code>OCBA-SMBS-PVAS-Santa_Monica_Bay_Compton_connector-CFM6</code></td><td class="n">7.6&nbsp;km</td><td class="n">2.8&ndash;7.9&nbsp;km</td></tr>
+      <tr><td>Compton Los Alamitos fault (LABS)</td><td><code>PNRA-CLEP-LABS-Compton_Los_Alamitos_fault-CFM2</code></td><td class="n">7.7&nbsp;km</td><td class="n">5.2&ndash;10.6&nbsp;km</td></tr>
+      <tr><td>Torrance blind fault</td><td><code>OCBA-WBFS-TRNC-Torrance_blind_fault-CFM5</code></td><td class="n">9.7&nbsp;km</td><td class="n">1.1&ndash;13.8&nbsp;km</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Two of the six are sections of one named fault, the Compton&ndash;Los Alamitos,
+    which the CFM keeps as separate objects. The seventh nearest, the Santa Monica Bay
+    fault, is 13.1&nbsp;km away. These faults are drawn, not modelled: none of them is in
+    the mesh, none slips, and none carries a receiver. The rupture is the rectangle on a
+    nodal plane centred on the hypocentre, and the hypocentre is 6.5&nbsp;km from the
+    nearest CFM surface. The
+    faint tan, olive and slate surfaces are not faults either: they are the three
+    interfaces of the four-layer earth (next section), 2.9, 12.4 and 25.2&nbsp;km under
+    the epicentre.
   </p>
 
   <h2 id="the-earth-model">The earth model</h2>
@@ -294,13 +334,14 @@ const sections = [
     <code>fetch.py</code> takes the downloads: the event record and the aftershocks
     from USGS ComCat's FDSN service, and CVM-H from SCEC's server (the archive UCVM's
     setup list names, checked against its md5, and its 23 data files, 1.5&nbsp;GB),
-    built standalone with its own autotools. Its docstring gives the order the rest run
+    built standalone with its own autotools, and the Community Fault Model from Zenodo
+    (120&nbsp;MB, checked against its md5, and read without unpacking). Its docstring gives the order the rest run
     in. Every solve is mbem on <code>main</code>. The catalogue is whatever ComCat holds
     when it is fetched; the numbers here are from the one fetched at 01:55&nbsp;UTC on
     29 November.
   </p>
   <pre><code>cd studies/manhattan_beach
-python fetch.py usgs; python fetch.py cvmh
+python fetch.py usgs; python fetch.py cvmh; python fetch.py cfm
 python cvm_grid.py 60 1 $ROOT/data/cvm_60km_1km.npz   # CVM-H on a 1 km grid
 python quantize.py                                    # four values, four layers
 python build_mesh.py 1 $ROOT/mesh/la_s1.npz           # surfaces, walls, the split rupture
@@ -314,7 +355,8 @@ python build_mesh.py 1 $ROOT/mesh/la_plane2_s1.npz; python solve.py $ROOT/mesh/l
 python field.py $ROOT/out/plane2_s1 aftershocks; python field.py $ROOT/out/plane2_s1 grid
 python homog.py aftershocks; python homog.py grid     # into out/homog_plane2
 python analysis.py $ROOT/out/plane2_s1 --homog $ROOT/out/homog_plane2 --splits
-python web.py $ROOT/out/plane2_s1 $ROOT/out/homog_plane2 ../../website/public/data/mb/b</code></pre>
+python web.py $ROOT/out/plane2_s1 $ROOT/out/homog_plane2 ../../website/public/data/mb/b
+python cfm.py ../../website/public/data/mb/cfm        # the six nearest CFM faults, for both</code></pre>
   <p>
     <code>$ROOT</code> is <code>runs/manhattan_beach</code>. The uniform twin and its
     cutde check are <code>solve.py</code> with <code>--uniform&nbsp;30&nbsp;30</code>,
@@ -334,6 +376,8 @@ python web.py $ROOT/out/plane2_s1 $ROOT/out/homog_plane2 ../../website/public/da
   .tbl { border-collapse: collapse; margin: 0.8em 0 1.2em; font-size: 0.92em; }
   .tbl th, .tbl td { padding: 0.25em 0.8em 0.25em 0; text-align: left; border-bottom: 1px solid #e4e4e4; }
   .tbl th { font-weight: 600; }
+  .tbl code { font-size: 0.85em; overflow-wrap: anywhere; }
+  .tbl td.n { white-space: nowrap; }
   pre { overflow-x: auto; font-size: 0.85em; line-height: 1.45; }
   figure img { max-width: 100%; height: auto; }
 </style>

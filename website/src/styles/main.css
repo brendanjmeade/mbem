@@ -160,6 +160,9 @@ button:disabled { opacity: .5; cursor: default; }
 #quake .btns button { font-size: 12px; padding: 3px 8px; }
 #quake .legend { font-size: 13px; color: var(--fg-dim); margin: 8px 0 0; line-height: 1.45; }
 #quake .status { font-size: 13px; color: var(--fg-dim); margin-top: 4px; }
+#quake .faults { gap: 6px 14px; }
+#quake .faults .sw { width: 12px; height: 12px; border-radius: 2px; flex: none; }
+#quake .faults .dist { color: var(--fg-faint); font-variant-numeric: tabular-nums; }
 .cap { font-size: 13px; color: var(--fg-dim); }
 .cap code { font-size: 12px; overflow-wrap: anywhere; }
 /* One line of nav on a phone, scrolled sideways if it must be, so it never

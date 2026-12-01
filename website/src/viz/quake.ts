@@ -1,6 +1,8 @@
 // The Manhattan Beach page's 3-D viewer: one rupture, the three interfaces of
 // the four-material earth, the aftershocks, and the static stress change as
-// nested shells, in either earth (four layers, or a homogeneous half-space).
+// nested shells, in either earth (four layers, or a homogeneous half-space);
+// and for context, the faults of SCEC's Community Fault Model nearest the
+// hypocentre, each switched on and off by itself (studies/manhattan_beach/cfm.py).
 //
 // Nothing is computed here. The shells are level sets the Python side cut out
 // of a stored stress grid (runs/la/code/web.py); this file only draws them.
@@ -40,6 +42,9 @@ export interface Manifest {
   files: { fault: FileEntry & { slip_max_m: number }; layers: FileEntry; aftershocks: FileEntry; coast: FileEntry; };
   shells: Shell[];
 }
+interface CfmFault { object: string; name: string; distance_km: number; depth_km: number[];
+                     vertices: number; triangles: number; }
+interface CfmManifest { source: string; doi: string; file: FileEntry; faults: CfmFault[]; }
 interface Event { id: string; x: number; y: number; z: number; mag: number; t_h: number;
                   dcfs: number; vm: number; dcfs_h: number; vm_h: number; }
 
@@ -67,6 +72,11 @@ const PURPLE = [0xbf9ee3, 0x9a6fcf, 0x7446b0, 0x4a1f80];
 const OPACITY = [0.2, 0.35, 0.55, 0.85];   // outermost rung to innermost
 const LAYER_COLOUR = [0xb08a55, 0x7d8a5a, 0x5e7189];    // interfaces 1|2, 2|3, 3|4
 const POS = 0xe8710a, NEG = 0x1f6fd1;
+// The CFM faults, nearest first: hues the shells, the interfaces and the rupture
+// do not use. Six cannot all stay apart for every reader, so each is also named
+// by its own switch, and a switch isolates it.
+const FAULT_COLOUR = [0x0f8b7f, 0xb5338a, 0x4d9a1f, 0xc79a00, 0x3f3f46, 0xb91c1c];
+const hex = (c: number) => `#${c.toString(16).padStart(6, "0")}`;
 
 function ramp(t: number): Color {
   // a short viridis, for time
@@ -103,12 +113,14 @@ export class QuakeScene {
   private layers = new Group();
   private shells = new Group();
   private quakes = new Group();
+  private cfm = new Group();      // the CFM faults: the same for both planes, kept across a switch
   private box = new Box3();       // what the camera frames: the stress structure, not the whole box
   private dir = new Vector3(1.0, -1.35, 0.85).normalize();
   private raf = 0;
   private w = 0; private h = 0; private dpr = 0;
   readonly cut = new Plane(new Vector3(-1, 0, 0), 1e6);
   private walls: Plane[];          // the view box's four sides: an interface stops at them
+  private sea = new Plane(new Vector3(0, 0, -1), 0);   // the free surface: a fault onshore rises above it
   private strike = new Vector3(1, 0, 0);
   private hypo = new Vector3();
   man: Manifest;
@@ -129,7 +141,7 @@ export class QuakeScene {
     const key = new DirectionalLight(0xffffff, 1.6); key.position.set(0.6, -1.0, 1.2);
     const fill = new DirectionalLight(0xdfe8ff, 0.6); fill.position.set(-1.0, 0.6, 0.3);
     this.scene.add(key, fill);
-    this.scene.add(this.frame, this.layers, this.shells, this.fault, this.quakes);
+    this.scene.add(this.frame, this.layers, this.cfm, this.shells, this.fault, this.quakes);
     const v = man.view_half_km;
     this.setManifest(man);
     this.walls = [new Plane(new Vector3(-1, 0, 0), v), new Plane(new Vector3(1, 0, 0), v),
@@ -252,6 +264,51 @@ export class QuakeScene {
 
   setLayers(on: boolean) { this.layers.visible = on; this.render(); }
 
+  // --- the CFM faults: translucent, lit, each outlined along its own edges ----
+  addCfm(cm: CfmManifest, buf: ArrayBuffer) {
+    let off = 0;
+    const clip = [this.cut, this.sea, ...this.walls];
+    cm.faults.forEach((f, i) => {
+      const V = new Float32Array(buf, off, 3 * f.vertices); off += 12 * f.vertices;
+      const T = new Uint32Array(buf, off, 3 * f.triangles); off += 12 * f.triangles;
+      const colour = FAULT_COLOUR[i % FAULT_COLOUR.length];
+      const g = new BufferGeometry();
+      g.setAttribute("position", new BufferAttribute(V, 3));
+      g.setIndex(new BufferAttribute(T, 1));
+      g.computeVertexNormals();
+      const surface = new Mesh(g, new MeshStandardMaterial({
+        color: colour, transparent: true, opacity: 0.26, side: DoubleSide, depthWrite: false,
+        roughness: 0.8, metalness: 0, clippingPlanes: clip,
+      }));
+      surface.renderOrder = 1;
+      // the outline: every edge that only one triangle has (a blind fault's top among them)
+      const count = new Map<number, number>();
+      const key = (a: number, b: number) => (a < b ? a * f.vertices + b : b * f.vertices + a);
+      for (let t = 0; t < f.triangles; t++) for (let k = 0; k < 3; k++) {
+        const e = key(T[3 * t + k], T[3 * t + (k + 1) % 3]);
+        count.set(e, (count.get(e) ?? 0) + 1);
+      }
+      const p: number[] = [];
+      for (const [e, n] of count) {
+        if (n !== 1) continue;
+        const a = Math.floor(e / f.vertices), b = e % f.vertices;
+        p.push(V[3 * a], V[3 * a + 1], V[3 * a + 2], V[3 * b], V[3 * b + 1], V[3 * b + 2]);
+      }
+      const lg = new BufferGeometry();
+      lg.setAttribute("position", new Float32BufferAttribute(p, 3));
+      const edge = new LineSegments(lg, new LineBasicMaterial({ color: colour, clippingPlanes: clip }));
+      const one = new Group();
+      one.add(surface, edge);
+      this.cfm.add(one);
+    });
+    this.render();
+  }
+
+  setCfm(on: boolean[]) {
+    this.cfm.children.forEach((g, i) => { g.visible = on[i] ?? true; });
+    this.render();
+  }
+
   // --- the aftershocks ------------------------------------------------------
   private events: Event[] = [];
   private inst: InstancedMesh | null = null;
@@ -340,7 +397,7 @@ export class QuakeScene {
     const n = new Vector3(...(this.man.receiver.normal as [number, number, number]));
     const strike = new Vector3(-n.y, n.x, 0).normalize();
     const cross = new Vector3().crossVectors(new Vector3(0, 0, 1), strike);
-    this.dir = ({ oblique: new Vector3(1.0, -1.35, 0.85), strike, cross, top: new Vector3(0, 0.0001, 1) })[name]
+    this.dir = ({ oblique: new Vector3(1.0, -1.35, 0.85), strike, cross, top: new Vector3(0, -0.0001, 1) })[name]
       .clone().normalize();
     this.fit();
   }
@@ -396,7 +453,8 @@ export class QuakeScene {
 
 // --- the controls -----------------------------------------------------------
 
-interface State { plane: Nodal; model: Model; scalar: Scalar; levels: number; cut: number; view: Preset; colour: Colour; layers: boolean; }
+interface State { plane: Nodal; model: Model; scalar: Scalar; levels: number; cut: number; view: Preset; colour: Colour; layers: boolean;
+                 faults: boolean[]; }
 
 function readState(half: number): State {
   const q = new URLSearchParams(location.search);
@@ -414,6 +472,8 @@ function readState(half: number): State {
     view: one("view", ["oblique", "strike", "cross", "top"] as const, "oblique"),
     colour: one("colour", ["sign", "time"] as const, "sign"),
     layers: q.get("layers") !== "0",
+    // one digit per CFM fault, nearest first; absent, every one is on
+    faults: /^[01]+$/.test(q.get("faults") ?? "") ? [...q.get("faults")!].map((c) => c === "1") : [],
   };
 }
 
@@ -427,6 +487,7 @@ function writeState(s: State, half: number) {
   if (s.view !== "oblique") q.set("view", s.view);
   if (s.colour !== "sign") q.set("colour", s.colour);
   if (!s.layers) q.set("layers", "0");
+  if (s.faults.some((v) => !v)) q.set("faults", s.faults.map((v) => (v ? "1" : "0")).join(""));
   const qs = q.toString();
   history.replaceState(null, "", location.pathname + (qs ? `?${qs}` : "") + location.hash);
 }
@@ -491,6 +552,56 @@ export async function startQuake(root: HTMLElement, baseUrl: string) {
   st.plane = first;
   const view = new QuakeScene(root.querySelector<HTMLElement>("[data-canvas]")!, man);
   view.addCoast(B.coast);
+
+  // the CFM faults: one file for both planes; the page works without them
+  let cfm: CfmManifest | null = null;
+  const faultsWrap = root.querySelector<HTMLElement>(`[data-ctl="faults"]`);
+  void (async () => {
+    try {
+      const r = await fetch(data + "cfm/faults.json");
+      if (!r.ok) throw new Error(String(r.status));
+      const cm: CfmManifest = await r.json();
+      const buf = await bin(data + "cfm/" + cm.file.file);
+      cfm = cm;
+      st.faults = cm.faults.map((_, i) => st.faults[i] ?? true);
+      view.addCfm(cm, buf);
+      view.setCfm(st.faults);
+      if (faultsWrap) faultWidgets(faultsWrap, cm);
+      describe();
+    } catch (e) {
+      if (faultsWrap) faultsWrap.append(` could not be loaded (${e})`);
+    }
+  })();
+  function faultWidgets(wrap: HTMLElement, cm: CfmManifest) {
+    const boxes = cm.faults.map((f, i) => {
+      const lab = document.createElement("label");
+      lab.className = "flt";
+      lab.title = `CFM 7.0 ${f.object}: ${f.distance_km.toFixed(1)} km from the hypocentre at its nearest, ` +
+        `${Math.max(f.depth_km[0], 0).toFixed(1)}–${f.depth_km[1].toFixed(1)} km deep`;
+      const b = document.createElement("input");
+      b.type = "checkbox"; b.checked = st.faults[i];
+      b.addEventListener("change", () => { st.faults[i] = b.checked; changed(); });
+      const sw = document.createElement("span");
+      sw.className = "sw"; sw.style.background = hex(FAULT_COLOUR[i % FAULT_COLOUR.length]);
+      const name = document.createElement("span");
+      name.textContent = f.name;
+      const d = document.createElement("span");
+      d.className = "dist"; d.textContent = `${f.distance_km.toFixed(1)} km`;
+      lab.append(b, sw, name, d);
+      wrap.appendChild(lab);
+      return b;
+    });
+    const btns = document.createElement("span");
+    btns.className = "btns";
+    for (const [text, on] of [["all", true], ["none", false]] as [string, boolean][]) {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ghost"; b.textContent = text;
+      b.addEventListener("click", () => { st.faults = st.faults.map(() => on); boxes.forEach((x) => { x.checked = on; }); changed(); });
+      btns.appendChild(b);
+    }
+    wrap.appendChild(btns);
+    function changed() { view.setCfm(st.faults); describe(); writeState(st, half); }
+  }
 
   // --- widgets
   const sel = <T extends string>(name: string, opts: [T, string][], value: T, on: (v: T) => void) => {
@@ -562,6 +673,15 @@ export async function startQuake(root: HTMLElement, baseUrl: string) {
     }
   }
 
+  function cfmText() {
+    if (!cfm) return "";
+    const on = cfm.faults.filter((_, i) => st.faults[i]);
+    if (!on.length) return "";
+    return on.length === cfm.faults.length
+      ? `; the ${on.length} CFM 7.0 faults nearest the hypocentre, each in its colour`
+      : `; of the ${cfm.faults.length} CFM 7.0 faults nearest the hypocentre, ${on.map((f) => f.name).join(", ")}`;
+  }
+
   function describe() {
     if (!legend) return;
     const ladder = man.levels[SCALAR_KEY[st.scalar]].slice(st.levels);
@@ -573,7 +693,7 @@ export async function startQuake(root: HTMLElement, baseUrl: string) {
       : "aftershocks coloured by time, purple first to yellow last";
     legend.textContent = `Rupture on ${PLANE_SHORT[st.plane]}, ${MODEL_LABEL[st.model]}: ${shells}; the rupture shaded by slip, ` +
       `pale grey none to red-brown ${man.files.fault.slip_max_m.toFixed(2)} m, its hypocentre black; ` +
-      `${quakes}, sized by magnitude` + (st.layers ? "; the interfaces translucent" : "") +
+      `${quakes}, sized by magnitude` + (st.layers ? "; the interfaces translucent" : "") + cfmText() +
       `; the box ${2 * half} km across and ${DEPTH_KM} km deep, the coastline on its top.`;
   }
 

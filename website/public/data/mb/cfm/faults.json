@@ -1,0 +1,85 @@
+{
+ "schema": 1,
+ "units": "km",
+ "source": "SCEC Community Fault Model 7.0, preferred, native mesh",
+ "doi": "10.5281/zenodo.13685611",
+ "reference": "Plesch et al. (2007)",
+ "measured_from": [
+  0.0,
+  0.0,
+  -12.82
+ ],
+ "file": {
+  "file": "faults.bin",
+  "bytes": 149460,
+  "sha256": "eddf1c26ba9cb460a1cda9d40431c7007d3533a51aadbe720604c84cb5795bc9"
+ },
+ "faults": [
+  {
+   "object": "OCBA-PVFZ-MULT-Palos_Verdes_fault-CFM6",
+   "name": "Palos Verdes fault",
+   "distance_km": 6.47,
+   "depth_km": [
+    -0.3,
+    14.2
+   ],
+   "vertices": 3415,
+   "triangles": 5262
+  },
+  {
+   "object": "OCBA-PVFZ-RDNC-Redondo_Canyon_fault-CFM6",
+   "name": "Redondo Canyon fault",
+   "distance_km": 6.56,
+   "depth_km": [
+    0.2,
+    12.9
+   ],
+   "vertices": 988,
+   "triangles": 1414
+  },
+  {
+   "object": "PNRA-CLEP-BLDH-Compton_Los_Alamitos_fault-CFM5",
+   "name": "Compton Los Alamitos fault (BLDH)",
+   "distance_km": 7.18,
+   "depth_km": [
+    5.2,
+    11.2
+   ],
+   "vertices": 19,
+   "triangles": 24
+  },
+  {
+   "object": "OCBA-SMBS-PVAS-Santa_Monica_Bay_Compton_connector-CFM6",
+   "name": "Santa Monica Bay Compton connector",
+   "distance_km": 7.57,
+   "depth_km": [
+    2.8,
+    7.9
+   ],
+   "vertices": 280,
+   "triangles": 451
+  },
+  {
+   "object": "PNRA-CLEP-LABS-Compton_Los_Alamitos_fault-CFM2",
+   "name": "Compton Los Alamitos fault (LABS)",
+   "distance_km": 7.67,
+   "depth_km": [
+    5.2,
+    10.6
+   ],
+   "vertices": 36,
+   "triangles": 46
+  },
+  {
+   "object": "OCBA-WBFS-TRNC-Torrance_blind_fault-CFM5",
+   "name": "Torrance blind fault",
+   "distance_km": 9.65,
+   "depth_km": [
+    1.1,
+    13.8
+   ],
+   "vertices": 209,
+   "triangles": 311
+  }
+ ]
+}

@@ -1,0 +1,787 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage[round,authoryear]{natbib}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{proposition}{Proposition}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\bx}{\mathbf{x}}
+\newcommand{\vect}[1]{\boldsymbol{#1}}
+
+\title{Sharing and shape: two ways a material contrast changes\\
+the surface displacement of a fault, and why a stiff slab matters}
+\author{Draft note}
+\date{6 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In a three-dimensional elastic model of a megathrust rupture, making the
+subducting slab twice as stiff as the surrounding mantle changes the coseismic
+surface displacement by 5\% (rms), and five times as stiff by 12\%. Idealised
+models in which the stiff material is separated from the rupture, or arranged
+symmetrically about the fault, give much smaller or qualitatively different
+changes. We show that the difference is geometric. It is not a matter of
+dimension, nor of vector versus scalar elasticity: the scalar (antiplane)
+problem on the slab's own cross-section gives the same 5\%. Because the
+displacement of a prescribed dislocation is unchanged by a uniform scaling of
+the moduli, a contrast can act only through how the material differs from place
+to place near the rupture. Splitting the change in surface displacement into
+parts even and odd about the fault separates two mechanisms. A contrast that
+differs across the fault changes how the slip is \emph{shared} between the two
+walls. For a fault on a planar interface this is exact: each wall's
+displacement is scaled by $2\mu_\mathrm{other}/(\mu_1+\mu_2)$, a change of
+$\pm G=\pm(\mu_2-\mu_1)/(\mu_1+\mu_2)$ at every distance. A contrast symmetric
+about the fault, such as the compliant zone of \citet{rybicki1977}, cannot
+change the sharing at all; it reshapes only the decay of displacement with
+distance, and that effect vanishes for very thin and for very wide zones. The
+first-order sensitivity kernel makes the split explicit. Its sharing part is odd
+across the fault plane and largest at the rupture's lower edge, and its shape
+part integrates to zero. A slab whose upper face is the megathrust's own plane
+is a one-sided contrast in contact with the rupture's lower edge, where the
+sharing kernel is largest. Moved one rupture depth away, the same slab changes
+the surface displacement by about 1\%.
+\end{abstract}
+
+%=============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Surface displacements from earthquakes are most often interpreted with
+dislocations in a homogeneous elastic half-space
+\citep{okada1992,segall2010}. That the Earth is not homogeneous has been
+recognised since the first analytic treatments of faults in layered and
+laterally heterogeneous media
+\citep{rybicki1971,chinnery1972,rybicki1977,mahrer1979}, and numerical models
+now routinely include realistic three-dimensional structure
+\citep[e.g.][]{masterlark2003,hearn2005,barbot2009,williams2015,langer2019}.
+What is less settled is a simple rule for \emph{when} a contrast matters.
+Reported effects range from a few percent to tens of percent, and the
+same contrast can matter a great deal in one placement and hardly at all in
+another.
+
+This note was prompted by a specific comparison. In a three-dimensional
+boundary-element model of a megathrust that ruptures from the trench to the
+base of a 30\,km plate, with the plate continuing down as a slab, making the
+slab twice as stiff as the mantle changes the coseismic surface displacement by
+5.2\% (rms), and five times as stiff by 11.7\% (Section~\ref{sec:slab}).
+Idealised two-dimensional models of the kind introduced by
+\citet{rybicki1971} and \citet{rybicki1977} can suggest much smaller
+effects. We ask what geometric property of the slab sets the size of
+its effect, and why the idealisations differ.
+
+The answer rests on three elementary facts about a dislocation with prescribed
+slip (Section~\ref{sec:facts}). Its displacement is invariant under a uniform
+scaling of the moduli. To first order, a contrast acts through a sensitivity
+kernel built from the rupture's strain and the strain of an adjoint load
+\citep[cf.][]{du1994}. And when the medium is symmetric about the fault, so is
+the response. Together these separate two ways a contrast can change the surface
+displacement (Section~\ref{sec:split}):
+\begin{description}
+\item[Sharing:] how the fixed slip is divided between the two walls. Only a
+  contrast that differs from one side of the fault to the other can change it.
+  It is largest for a fault on the interface, where it is exact and does not
+  decay with distance.
+\item[Shape:] how the displacement decays away from the fault, with the
+  sharing unchanged. A contrast symmetric about the fault can change only this.
+  Its effect is bounded and vanishes in both the thin and the wide limit.
+\end{description}
+A stiff slab is a sharing perturbation placed where the sharing kernel is
+largest (Section~\ref{sec:slab}). Section~\ref{sec:idealised} explains why
+idealised models land on smaller numbers, and Section~\ref{sec:discussion}
+relates the result to prior observations of asymmetric deformation across
+faults and of compliant fault zones.
+
+%=============================================================================
+\section{Prior work}
+\label{sec:prior}
+
+\subsection{Faults near material interfaces: analytic solutions}
+
+Image solutions for dislocations near a bimaterial interface go back to
+\citet{head1953} and are reviewed by \citet{dundurs1969}. In geophysics,
+\citet{rybicki1971} used images for a long strike-slip fault in a half-space
+with a vertical and a horizontal discontinuity, and for a fault in a surface
+layer over a more rigid layer, where the surface displacement and strain die
+off faster with distance from the fault. \citet{chinnery1972} extended the
+layered case to two layers over a half-space and found that low-rigidity
+layers amplify the surface displacement.
+
+The laterally heterogeneous case came next. \citet{rybicki1977} and,
+simultaneously, \citet{mchugh1977} placed the fault at the centre of a
+vertical zone of different rigidity reaching through the whole half-space.
+\citet{rybicki1977} found that a low-rigidity zone steepens the decline of
+displacement within it and concentrates strain there. If such a profile is
+interpreted with a homogeneous model, the fault's depth can be underestimated
+by up to about a half. \citet{mchugh1977} found that the displacement differs
+from the homogeneous one only within one to two zone widths of the fault.
+\citet{rybicki1978} generalised the construction to any number of vertical
+interfaces and any position of the fault, and noted that lateral variation
+makes the field visibly asymmetric.
+
+For depth-dependent rigidity, \citet{mahrer1979} found that a fault breaking
+the surface produces nearly the homogeneous surface field, with a lower stress
+drop, while a buried fault produces substantially larger surface
+displacement. \citet{savage1987} showed that the surface field of a fault in
+a layered half-space is reproduced by a different slip distribution in a
+uniform one, and that this equivalent slip can carry artefacts.
+\citet{savage1998} found that an edge dislocation on a horizontal interface
+looks like a uniform half-space dislocation at another depth: shallower under
+a soft layer, deeper under a stiff one. A fault between dissimilar media has
+mostly been studied for its dynamics \citep[e.g.][]{weertman1980}; here only
+its statics is needed.
+
+\citet{du1994} put the first-order effect of any modulus perturbation in
+general form. The correction is a volume integral over the perturbation, or a
+surface integral for piecewise-constant moduli, and is accurate for changes in
+modulus of nearly an order of magnitude. The kernel of
+Section~\ref{sec:facts} is the adjoint form of that representation.
+
+\subsection{Numerical models and observations}
+
+Propagator methods give the field of a fault in a layered half-space or a
+layered sphere \citep{pollitz1996,wang2003}. Finite-element, spectral-element
+and Fourier body-force methods handle three-dimensional structure
+\citep{zhao2004,barbot2009,langer2019}. Reported effects are not small.
+\citet{hearn2005} found that a modulus increasing with depth raises the
+inverted centroid depth and potency, with moments up to 40\% larger.
+\citet{zhao2004} found that crustal layering accounts for at least a fifth of
+the surface deformation. \citet{langer2019} found that heterogeneity mainly
+changes the amplitude of the surface pattern and topography mainly its shape.
+Uncertainty in the elastic structure can be carried into slip inversions as a
+forward-model error \citep{duputel2014,ragon2021}.
+
+In subduction zones, \citet{masterlark2003} found that the sensitivity of
+predicted displacements to the assumptions of homogeneity, isotropy and a
+Poisson solid can substantially exceed GPS errors. For the 2011 Tohoku-oki
+earthquake, \citet{kyriakopoulos2013} found that a rupture between the weak
+overriding plate and the stiff Pacific slab needs less slip than in a uniform
+model, spread more widely over the shallow interface. \citet{hashima2016}
+separated two competing effects. Layering, with rigidity increasing with
+depth, reduces the surface displacement. Stiffer material below the plate
+interface than above it increases the surface displacement, because the weaker
+hanging wall takes up more of the slip. That second effect is the change in
+sharing of Section~\ref{sec:split}. For slow slip at Hikurangi,
+\citet{williams2015} found that realistic properties need about 20\% less slip
+when the slip is deep or well covered by data, and can need much more (42\%)
+when it is shallow and offshore.
+
+Compliant fault zones have been mapped geodetically and seismically. InSAR
+shows millimetres to centimetres of motion across kilometre-wide zones on
+faults near the 1999 Hector Mine and 1992 Landers earthquakes, read as the
+elastic response of zones whose shear modulus is reduced by about a factor of
+two \citep{fialko2002,fialko2004,barbot2009}. Seismic data on the Calico fault
+show a zone 1.5\,km wide with a shear modulus 65\% below that of the wall rock
+\citep{cochran2009}. In these studies the compliant zone is loaded by a
+nearby earthquake's stress change; it does not contain the slip.
+
+Interseismic velocity profiles across large strike-slip faults are often
+asymmetric. \citet{lepichon2005} measured asymmetry ratios of 1.2 to 1.7 for
+the San Andreas fault and of about 10 and 30 for the Marmara and northern
+Sumatran faults. Since seismic velocities imply rigidity ratios of no more than
+about 2.5, they argued that the larger ratios need other causes. A weak zone
+10--25\,km wide on one side of the San Andreas fault fits GPS data at the
+Carrizo Plain \citep{schmalzle2006}. Asymmetry has also been modelled with a
+thin plate across the Altyn Tagh fault \citep{jolivet2008} and attributed to
+lateral variation of elastic thickness across the San Andreas system
+\citep{chery2008}. Other studies find modest effects of realistic
+heterogeneity on slip-rate estimates \citep{fay2005,lindsey2013}:
+\citet{lindsey2013} found that moderate elastic variations do not produce a
+significant asymmetry, and that the fault's geometry at depth matters more.
+
+\subsection{What this note adds}
+
+The pieces above are mostly known individually. What is missing is a simple
+criterion for when a contrast near a fault matters and what it does. We
+supply one by splitting the change in surface displacement into parts even
+and odd about the fault. The split separates a change in how the slip is
+shared between the walls, which needs a contrast that differs across the
+fault, from a change in the shape of the profile, which is all a symmetric
+contrast can produce. Its kernel form shows where each part comes from. The
+exact result for a fault on a planar interface (Proposition~2) is elementary
+and implicit in the image solutions above. We state it because it sets the
+scale of the sharing effect.
+
+%=============================================================================
+\section{Setting and three facts}
+\label{sec:facts}
+
+\subsection{The antiplane problem}
+
+Take a half-space $z\le 0$ and a vertical strike-slip fault $\Sigma$ on the
+plane $x=0$, from the surface to depth $D$, with slip $b(z)$ along strike. The
+along-strike displacement $u(x,z)$ satisfies
+\begin{equation}
+  \nabla\cdot(\mu\nabla u)=0 \ \text{off}\ \Sigma, \qquad
+  u(0^+,z)-u(0^-,z)=b(z) \ \text{on}\ \Sigma, \qquad
+  \mu\,\partial_z u=0 \ \text{at}\ z=0,
+  \label{eq:antiplane}
+\end{equation}
+with $u$ and $\mu\,\partial_x u$ continuous across every welded interface and
+across $x=0$ below the fault, and $u\to 0$ far away. In a uniform medium the
+surface displacement is
+\begin{equation}
+  u_0(x,0)=\frac{b}{2}\,\mathrm{sgn}(x)-\frac{b}{\pi}\arctan\frac{x}{D}
+  \qquad(\text{uniform } b),
+  \label{eq:u0}
+\end{equation}
+which is odd in $x$, equal to $\pm b/2$ at the fault and decays as $bD/(\pi x)$.
+The plane-strain counterpart, for a thrust of dip $\delta$, replaces $\mu$ by
+the isotropic stiffness $\mathsf{C}(\mu,\lambda)$. Throughout, $\lambda$ scales
+with $\mu$, so Poisson's ratio is held at $1/4$ and a contrast is one number,
+$\gamma=\mu_\mathrm{zone}/\mu$.
+
+\subsection{Fact 1: scale invariance}
+
+The equations~\eqref{eq:antiplane} are homogeneous of degree one in $\mu$ and
+the jump condition does not involve $\mu$. Hence $\mu\mapsto c\mu$, for any
+constant $c>0$, leaves $u$ unchanged. The same holds in plane strain with
+$\mathsf{C}\mapsto c\,\mathsf{C}$. A prescribed dislocation therefore cannot
+sense the absolute stiffness of its surroundings, only its spatial
+\emph{variation}. Two consequences follow.
+\begin{itemize}
+\item A contrast that fills the whole medium has no effect. A zone that grows
+  without bound around a fault must have an effect that tends to zero.
+\item Differentiating $J[c\mu]=J[\mu]$ at $c=1$, for any functional $J$ of the
+  displacement, gives
+  \begin{equation}
+    \int \mu(\bx)\,K(\bx)\,\dd A=0,
+    \label{eq:zero}
+  \end{equation}
+  where $K=\delta J/\delta\mu$ is the first-order sensitivity kernel. In a
+  uniform medium the kernel integrates to zero, so it must change sign.
+\end{itemize}
+In our finite-element computations the kernel integrates to zero to
+$10^{-12}$ of its absolute integral, in both antiplane and plane strain.
+
+\subsection{Fact 2: the first-order kernel}
+
+Let $J=u(x_o,0)$ be the surface displacement at $x_o$. A change $\delta\mu$
+changes it, to first order, by
+\begin{equation}
+  \delta J=\int \delta\mu\,K\,\dd A,\qquad K(\bx;x_o)=-\nabla u\cdot\nabla v,
+  \label{eq:kernel}
+\end{equation}
+where $u$ is the rupture's field, with its jump, and $v$ is the field of a unit
+line force at the surface point $x_o$ in the unperturbed medium, which is
+continuous (Appendix~\ref{app:kernel}). In plane strain
+$K=-\vect{\varepsilon}(u):\partial_\mu\mathsf{C}:\vect{\varepsilon}(v)$. This
+is the adjoint form of the moduli-perturbation representation of
+\citet{du1994}. Near the rupture's lower edge $|\nabla u|\sim 1/r$, so the
+kernel is concentrated there but remains integrable. In our models the
+first-order prediction of a $1.1\times$ slab's effect is within 5\% of the
+computed change.
+
+\subsection{Fact 3: mirror symmetry}
+
+Let $R:(x,z)\mapsto(-x,z)$ be reflection in the fault plane.
+
+\begin{proposition}[symmetric media share equally]
+If $\mu\circ R=\mu$, then $u\circ R=-u$. In particular $u(0^\pm,z)=\pm b(z)/2$
+on the fault and the surface displacement is odd in $x$, whatever the contrast.
+\end{proposition}
+
+\begin{proof}
+$w=-u\circ R$ satisfies the same equation (since $\mu\circ R=\mu$), the same
+free-surface condition, and the jump
+$w(0^+)-w(0^-)=-u(0^-)+u(0^+)=b$. By uniqueness $w=u$. On the fault,
+$u(0^+)=-u(0^-)$ and $u(0^+)-u(0^-)=b$ give $u(0^\pm)=\pm b/2$.
+\end{proof}
+
+This is why every surface profile of \citet{rybicki1977}, for every zone
+width and contrast, starts at the same value at the fault (250\,cm for
+their 5\,m of slip).
+
+%=============================================================================
+\section{Sharing and shape}
+\label{sec:split}
+
+\subsection{Definitions}
+
+Let $\delta u(x)=u(x,0)-u_0(x,0)$ be the change in surface displacement caused
+by a contrast of any size. Split it into its parts even and odd in $x$:
+\begin{equation}
+  \delta u_\mathrm{s}(x)=\tfrac12\bigl[\delta u(x)+\delta u(-x)\bigr],\qquad
+  \delta u_\mathrm{h}(x)=\tfrac12\bigl[\delta u(x)-\delta u(-x)\bigr].
+\end{equation}
+Because $u_0$ is odd, adding an even function moves the two walls in the same
+direction, so one gains displacement and the other loses it: at the fault,
+$\delta u_\mathrm{s}(0^+)=\tfrac12[u(0^+)+u(0^-)]$, the shift of the midpoint
+of the jump. We call $\delta u_\mathrm{s}$ the change in \emph{sharing}, and
+$\delta u_\mathrm{h}$, which leaves the walls' shares of the slip alone and
+changes only how the displacement decays, the change in \emph{shape}. As a
+summary we use the sharing fraction
+\begin{equation}
+  F=\frac{\|\delta u_\mathrm{s}\|}{\|\delta u\|},
+\end{equation}
+with the norm an rms over $|x|<50$\,km for a fault $D=15$\,km deep.
+$F=0$ is a pure change of shape and $F=1$ a pure change of sharing.
+
+\subsection{Two exact limits}
+
+By Proposition~1, a contrast symmetric about the fault has $F=0$ exactly, at
+any amplitude. The opposite limit is a fault on a planar interface.
+
+\begin{proposition}[a fault on an interface]
+Let $\mu=\mu_1$ for $x<0$ and $\mu_2$ for $x>0$, with any slip $b(z)$ on the
+interface. Then
+\begin{equation}
+  u=(1+G)\,u_0 \ \ (x<0),\qquad u=(1-G)\,u_0 \ \ (x>0),\qquad
+  G=\frac{\mu_2-\mu_1}{\mu_1+\mu_2},
+  \label{eq:interface}
+\end{equation}
+where $u_0$ is the uniform-medium solution for the same slip. The stiffer wall
+moves less and the softer wall more, by the same fraction $|G|$ at every point,
+so $\delta u$ is even and $F=1$. The traction on the fault plane is that of a
+uniform medium with the harmonic-mean modulus $2\mu_1\mu_2/(\mu_1+\mu_2)$.
+\end{proposition}
+
+\begin{proof}
+$u_0$ is odd and continuous below the fault, so it vanishes on $x=0$ there and
+the scaled field is continuous. Traction continuity requires
+$\mu_1(1+G)=\mu_2(1-G)$, and both equal $2\mu_1\mu_2/(\mu_1+\mu_2)$. The jump
+is $(1-G)b/2+(1+G)b/2=b$. Each side satisfies the field equation and the free
+surface condition.
+\end{proof}
+
+For a contrast of two, $G=1/3$: one wall moves 33\% less and the other 33\% more,
+at every distance. $|G|$ is the same for $\gamma$ and $1/\gamma$, so the
+sharing effect of a soft zone and of a stiff zone of reciprocal contrast are
+nearly equal (Table~\ref{tab:width}). This is the antiplane counterpart of
+the classical image solutions for dislocations at bimaterial interfaces
+\citep{head1953,dundurs1969}, and the limit of the vertical-interface
+geometries of \citet{rybicki1971,rybicki1978} in which the fault lies on the
+interface.
+
+\subsection{The kernel splits the same way}
+
+For an observation point $x_o>0$, the sensitivity of the even and odd parts of
+$\delta u$ at $x_o$ is
+\begin{equation}
+  K_\mathrm{s}=\tfrac12\bigl[K(\cdot;x_o)+K(\cdot;-x_o)\bigr],\qquad
+  K_\mathrm{h}=\tfrac12\bigl[K(\cdot;x_o)-K(\cdot;-x_o)\bigr].
+\end{equation}
+In a uniform medium $u\circ R=-u$ and $v(\cdot;-x_o)=v(\cdot;x_o)\circ R$, so
+$K(R\bx;\mp x_o)=-K(\bx;\pm x_o)$, and therefore
+\begin{equation}
+  K_\mathrm{s}\circ R=-K_\mathrm{s}\quad(\text{odd}),\qquad
+  K_\mathrm{h}\circ R=K_\mathrm{h}\quad(\text{even}).
+\end{equation}
+Figure~\ref{fig:kernel} shows both for $x_o=D/2$. Three consequences:
+\begin{enumerate}
+\item A contrast symmetric about the fault integrates the odd kernel
+  $K_\mathrm{s}$ to zero, which is the first-order form of Proposition~1.
+\item A contrast filling one half-space integrates the even kernel
+  $K_\mathrm{h}$ over half the plane. By \eqref{eq:zero} that integral is
+  zero, so at first order such a contrast changes only the sharing, by
+  $\mp\delta\mu/(2\mu)$, which is the first-order form of
+  Proposition~2. Numerically, the half-plane integral of $K_\mathrm{s}$ at
+  $x_o=2$, 7.5 and 15\,km equals $-u_0(x_o)/(2\mu)$ to the digits shown
+  ($-0.0076$, $-0.0059$ and $-0.0042$ of the slip per GPa).
+\item $K_\mathrm{h}$ is positive in a lobe that encloses the fault and the two
+  observation points and negative outside it (Fig.~\ref{fig:kernel}b), with
+  zero total. A centred zone narrower than the lobe collects the positive
+  part. A wider one adds the negative part, and an unbounded one cancels
+  completely. The shape effect therefore peaks at an intermediate width,
+  comparable to the rupture depth.
+\end{enumerate}
+The sharing kernel $K_\mathrm{s}$ is largest at the rupture's lower edge and
+changes sign across the fault plane and its continuation below the rupture
+(Fig.~\ref{fig:kernel}a). A body that sits on one side of that plane and
+touches the edge collects it without cancellation.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/kernel_split.pdf}
+  \caption{First-order sensitivity of the surface displacement to the shear
+    modulus, for a vertical strike-slip fault (black, 15\,km deep) in a
+    uniform half-space, antiplane. Observation points at $x=\pm7.5$\,km
+    (triangles). (a)~The kernel of the even part of $\delta u$, the change in
+    sharing: odd across the fault plane and largest at the rupture's lower
+    edge. (b)~The kernel of the odd part, the change in shape: even, positive
+    in a lobe around the fault and negative outside it, with zero integral.
+    Each panel uses its own symmetric logarithmic colour scale. Positive means
+    stiffening there increases that part of the displacement.}
+  \label{fig:kernel}
+\end{figure}
+
+\subsection{Six placements of one zone}
+
+Figure~\ref{fig:cases} and Table~\ref{tab:cases} put the same 10\,km zone in
+different places around the \citet{rybicki1977} fault ($D=15$\,km), solved
+exactly (not to first order) with a finite-element model
+(Appendix~\ref{app:numerics}). The model reproduces their Fig.~5: for
+$\gamma=0.5$ the smallest half-displacement distance is $0.70D$ at
+$H/D=1.5$, where they give about $2/3$.
+\begin{itemize}
+\item \emph{Centred zones} (a, b) change both sides by the same relative
+  amount, leave the fault values at $\pm b/2$, and have $F=0$. Their
+  effect peaks at the zone's edges and fades both far away and as the zone
+  widens. For $\gamma=0.5$ the rms change is largest, 12.9\%, at
+  $H=22.5$\,km, or $1.5D$.
+\item \emph{One-sided zones with the fault on their edge} (c, d, e) change
+  the two walls in opposite directions, most at the fault, and have
+  $F\approx1$. Their effect grows steadily with width toward the exact
+  $\pm33\%$ of Proposition~2, which is reached at every distance.
+\item \emph{A one-sided zone 15\,km off the fault} (f) still mostly changes
+  the sharing ($F=0.92$), but by only 7\%.
+\end{itemize}
+At the same width and contrast a one-sided zone at the fault changes the
+profile about twice as much as a centred one (Table~\ref{tab:width}). So
+the important question is not whether the fault lies exactly on the interface.
+It is whether the contrast differs between the two sides of the fault within
+about one rupture depth. A fault on the interface is the extreme case of that.
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\textwidth]{figures/rk_cases.pdf}
+  \caption{One zone in six placements around a vertical strike-slip fault
+    15\,km deep (antiplane; the zone, shaded, runs through the whole depth).
+    Top of each panel: surface displacement over slip, uniform medium dashed.
+    Bottom: change relative to uniform, in percent, with the rms change within
+    50\,km and the sharing fraction $F$. Blue: a soft zone; orange: a stiff
+    one. (a)~The centred low-rigidity zone of \citet{rybicki1977}, model D.
+    (b)~The same zone, stiff. (c,~d)~A stiff zone 10 and 40\,km wide on one
+    side, the fault on its edge. (e)~The same contrast filling a half-space:
+    the exact $\pm G=\pm1/3$ of Proposition~2. (f)~A 10\,km stiff zone 15\,km
+    from the fault.}
+  \label{fig:cases}
+\end{figure}
+
+\begin{table}[p]
+  \centering
+  \caption{The six placements of Fig.~\ref{fig:cases}: rms change of the
+    surface displacement within 50\,km of the fault, the sharing fraction,
+    and the relative change at several distances on the side without the
+    zone ($x<0$) and the side with it ($x>0$). The fault is 15\,km deep.}
+  \label{tab:cases}
+  \small\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{llrrrrr}
+    \toprule
+    & zone & rms (\%) & $F$ & \multicolumn{3}{c}{change at $|x|$ (\%), $x<0$\,/\,$x>0$}\\
+    \cmidrule(lr){5-7}
+    & & & & 2\,km & 30\,km & 120\,km \\
+    \midrule
+    a & centred, 10\,km, $\gamma=0.5$ (R\&K model D) & 11.2 & 0.00 & $-5/{-}5$ & $-10/{-}10$ & $-4/{-}4$\\
+    b & centred, 10\,km, $\gamma=2$ & 7.7 & 0.00 & $+4/{+}4$ & $+6/{+}6$ & $+2/{+}2$ \\
+    c & one side, 10\,km, $\gamma=2$, fault on its edge & 15.5 & 0.97 & $+20/{-}19$ & $+13/{-}4$ & $+5/{-}2$ \\
+    d & one side, 40\,km, $\gamma=2$, fault on its edge & 26.8 & 1.00 & $+29/{-}29$ & $+24/{-}16$ & $+14/{-}5$ \\
+    e & one side, half-space, $\gamma=2$ & 33.3 & 1.00 & $+33/{-}33$ & $+33/{-}33$ & $+33/{-}33$ \\
+    f & one side, 10\,km, $\gamma=2$, 15\,km off & 6.7 & 0.92 & $+4/{-}5$ & $+5/{-}4$ & $+3/{-}2$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \caption{Rms change within 50\,km (\%) for a zone of width $H$ that is
+    centred on the fault, on one side with the fault on its edge, or on one
+    side at 5 or 15\,km from the fault. Fault 15\,km deep. The models B and C
+    of \citet{rybicki1977} ($H=4$ and 7\,km, $\gamma=0.64$, centred) give 3.9
+    and 5.7\%.}
+  \label{tab:width}
+  \begin{tabular}{rrrrrr}
+    \toprule
+    $\gamma$ & $H$ (km) & centred & one side, on fault & 5\,km off & 15\,km off \\
+    \midrule
+    0.5 &  5 &  7.7 &  9.2 &  6.9 & 3.9 \\
+    0.5 & 10 & 11.2 & 14.8 & 11.1 & 6.4 \\
+    0.5 & 20 & 12.9 & 21.0 & 15.9 & 9.5 \\
+    2   &  5 &  4.6 &  9.6 &  7.2 & 4.0 \\
+    2   & 10 &  7.7 & 15.5 & 11.6 & 6.7 \\
+    2   & 20 & 10.0 & 21.8 & 16.6 & 10.0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{The far field: why a layer differs from a zone}
+\label{sec:far}
+
+The centred zone's effect fades far from the fault ($-4\%$ at 120\,km in
+model D). A horizontal layer does not behave this way. For a fault $0<-z<D$
+in a layer of thickness $H\ge D$ over a half-space, \citeauthor{rybicki1971}'s
+image series has the far-field limit
+\begin{equation}
+  \frac{u(x,0)}{u_0(x,0)}\ \longrightarrow\ \frac{1+\kappa}{1-\kappa}
+  =\frac{\mu_1}{\mu_2}\qquad(x\gg H),\qquad
+  \kappa=\frac{\mu_1-\mu_2}{\mu_1+\mu_2},
+\end{equation}
+because far away every image term contributes the same $2bD/(\pi x)$ and the
+weights $\kappa^m$ sum to a geometric series. For $\mu_2=2\mu_1$ the ratio is
+0.575, 0.508 and 0.501 at $x=100$, 300 and 1000\,km when $H=D=30$\,km, and it
+tends to 0.5 for any $H$. A layer over a half-space is symmetric about the
+fault, so this is a change of shape ($F=0$). It reaches the far field because,
+by reciprocity, the far field of a prescribed slip is set by the shear traction
+that a remote load produces on the fault plane. Interfaces parallel to the
+fault transmit that traction unchanged, so a vertical zone leaves the far field
+alone. Across a horizontal interface only the strain $\partial_x u$ is
+continuous, so the traction in the layer is rescaled by $\mu_1/\mu_2$. The
+layered contrast therefore decays only slowly with its separation from the
+rupture (Fig.~\ref{fig:slab}c, grey: 23\% rms at contact, 15\% at 30\,km and
+11\% at 60\,km, over 0--500\,km).
+
+%=============================================================================
+\section{The slab}
+\label{sec:slab}
+
+\subsection{Three-dimensional model}
+
+The three-dimensional model is a boundary-element model (mbem; Appendix~\ref{app:numerics}) of a
+megathrust dipping $20^\circ$ from the trench to the base of a 30\,km elastic
+plate, 200\,km long along strike, with uniform slip. Below the plate's base
+the plate continues as a slab, a parallelogram in section 28\,km thick (normal
+to its faces) that reaches 150\,km depth. Its upper face is the plane of the
+megathrust continued down dip. Plate and mantle have
+$\mu=\lambda=30$\,GPa. The slab is a region of its own with $\mu=\lambda=60$
+or 150\,GPa. The change is measured over the free surface within 250\,km of
+the rupture along strike and from 250\,km seaward to 500\,km landward of the
+trench.
+
+\begin{table}[t]
+  \centering
+  \caption{The slab's effect on the coseismic surface displacement in three
+    dimensions. Area-rms change over rms displacement, and the change along the
+    mid-strike profile: the footwall's landward motion at the trench, and the
+    hanging wall's seaward motion and uplift 25\,km landward of it. The slab region
+    given the mantle's modulus changes the surface by 0.4\%, which is the
+    numerical floor.}
+  \label{tab:3d}
+  \begin{tabular}{lrrrr}
+    \toprule
+    slab modulus & rms (\%) & footwall, trench & hanging wall, horizontal & hanging wall, uplift \\
+    \midrule
+    $2\times$ mantle & 5.2 & $-12\%$ & $+4\%$ & $+5\%$ \\
+    $5\times$ mantle & 11.7 & $-29\%$ & $+10\%$ & $+9\%$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The signature is a change in sharing (Table~\ref{tab:3d}). The stiff slab
+holds the footwall back: its motion at the trench falls by 12\% for a
+contrast of two. Because the slip is fixed, the hanging wall takes more of it,
+and its seaward motion and uplift rise by 4--5\%. For the contrast of two the
+rms change is the same, to the digits shown, on boundary elements of 5 and
+10\,km near the rupture, and the footwall's change differs by 0.2 percentage
+point.
+
+\subsection{The cross-section}
+
+To find which part of the slab matters, we solved the slab's cross-section in
+two dimensions, in antiplane (the scalar, \citeauthor{rybicki1971}-style
+problem) and in plane strain (Table~\ref{tab:slab2d}). The antiplane section
+gives 5.2\%, the three-dimensional value. Plane strain, whose rupture is
+infinitely long, gives 7.5\%. The effect is therefore present in the scalar
+problem. It does not need vector elasticity or three dimensions.
+
+\begin{table}[t]
+  \centering
+  \caption{The slab's cross-section in two dimensions, slab twice as stiff as
+    the mantle: rms change of the surface displacement from 250\,km seaward to
+    500\,km landward of the trench (\%). Unless stated the slab is the
+    three-dimensional model's: top face on the megathrust's plane, 28\,km
+    thick, to 150\,km depth, dip $20^\circ$.}
+  \label{tab:slab2d}
+  \begin{tabular}{lrr}
+    \toprule
+    case & antiplane & plane strain \\
+    \midrule
+    the slab & 5.2 & 7.5 \\[2pt]
+    slab top 5\,/\,15\,/\,30\,/\,60\,km below the rupture's edge & 4.1\,/\,2.5\,/\,1.1\,/\,0.3 & 5.5\,/\,2.9\,/\,1.3\,/\,0.5 \\
+    rupture stopping at 15\,km, slab still at 30\,km & 2.8 & 3.8 \\
+    slab 7\,/\,14\,/\,56\,km thick & 2.2\,/\,3.5\,/\,6.9 & 3.2\,/\,5.1\,/\,9.9 \\
+    slab ending at 45\,/\,60\,/\,90\,/\,300\,km depth & 3.6\,/\,4.9\,/\,5.1\,/\,5.2 & 5.2\,/\,6.8\,/\,7.5\,/\,7.5 \\
+    dip $30^\circ$\,/\,$45^\circ$\,/\,$60^\circ$\,/\,$80^\circ$ & 6.4\,/\,7.6\,/\,8.2\,/\,8.4 & 9.2\,/\,10.5\,/\,10.6\,/\,9.7 \\
+    only the slab under the rupture's footprint & 3.4 & 3.4 \\
+    only the slab beyond the rupture's edge & 3.5 & 3.6 \\
+    the same slab on the hanging-wall side of the plane & 2.6 (opposite sign) & 3.6 (opposite sign) \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Three things set the size of the effect.
+\begin{enumerate}
+\item \emph{Contact with the rupture's lower edge.} Lowering the slab's top
+  by 5, 15, 30 and 60\,km below the edge reduces the effect from 5.2\% to 4.1,
+  2.5, 1.1 and 0.3\%. Stopping the rupture 15\,km above the slab does about
+  the same. The slab below 90\,km depth contributes almost nothing: cutting it
+  off there changes the result by 0.1 percentage point or less. Of the slab's
+  first-order effect on the footwall's horizontal motion at the trench, 40\%
+  (antiplane) and 33\% (plane strain) come from slab within 10\,km of the
+  edge, and 98\% and 79\% from slab within 30\,km.
+\item \emph{One side of the fault's plane.} The kernel changes sign across the
+  megathrust's plane continued down dip (Fig.~\ref{fig:slab}a,~b), as
+  $K_\mathrm{s}$ does across a vertical fault's plane. The slab's upper face
+  \emph{is} that plane, so the slab fills the footwall side of the edge, 160°
+  of the 180° on that side, with nothing on the other side to cancel it. The
+  same slab placed on the hanging-wall side of the plane reverses the sign of
+  the change.
+\item \emph{Thickness.} The effect grows with thickness. For slabs 1.75, 3.5,
+  7, 14, 28, 56 and 112\,km thick, the antiplane rms is 0.7, 1.3, 2.2, 3.5,
+  5.2, 6.9 and 8.4\% for a contrast of two. A nearly rigid slab
+  ($\gamma=1000$) saturates once it is about as thick as the rupture is deep:
+  7.6, 11.2, 16.2, 20.5, 22.3, 22.5 and 22.6\%.
+\end{enumerate}
+A stiff slab is therefore a one-sided, sharing-type contrast placed against
+the rupture's lower edge, which is where the sharing kernel is largest. It
+falls short of the planar interface's $|G|=33\%$ because it stiffens only a
+wedge of the footwall near the edge, not the whole footwall.
+
+\begin{figure}[!tbp]
+  \centering
+  \includegraphics[width=0.82\textwidth]{figures/slab_sensitivity.pdf}
+  \caption{(a,~b)~First-order sensitivity of the footwall's displacement at
+    the trench to the shear modulus, on the slab's cross-section (antiplane
+    and plane strain). Rupture: thick black line, from the trench to the plate
+    base (dashed). Slab: outlined. Positive (red) means stiffening there acts
+    like the slab as a whole, holding the footwall back. The sign changes
+    across the megathrust's plane continued down dip, which is the slab's
+    upper face. (c)~Rms change of the surface displacement against the
+    separation of the stiff material from the rupture's lower edge, for a
+    contrast of two: the slab in antiplane and plane strain, and
+    \citeauthor{rybicki1971}'s stiff half-space below a layer containing the
+    rupture. The dotted line is the three-dimensional slab at contact.}
+  \label{fig:slab}
+\end{figure}
+
+%=============================================================================
+\section{Why idealised models give smaller numbers}
+\label{sec:idealised}
+
+The three facts of Section~\ref{sec:facts} show which simplifications remove
+the effect.
+\begin{enumerate}
+\item \emph{Separating the stiff body from the rupture.} The sharing kernel
+  decays away from the rupture's lower edge, so a slab whose top lies one
+  rupture depth below the edge gives about 1\% (Table~\ref{tab:slab2d}).
+\item \emph{Symmetric placement.} A zone centred on the fault cannot change
+  the sharing (Proposition~1). Its shape effect is real, 4--13\% for the zones
+  of \citet{rybicki1977}, but bounded, and it vanishes for very thin and very
+  wide zones. It also has a different signature, a steeper fall-off near the
+  fault, that trades off with the rupture's depth rather than its slip
+  \citep{rybicki1977}.
+\item \emph{Thinning.} A slab much thinner than the rupture is deep collects
+  little of the kernel (2.2\% at 7\,km thickness).
+\end{enumerate}
+The horizontally layered half-space is a separate case. It changes only the
+shape, but in two dimensions that change persists to the far field
+(Section~\ref{sec:far}), so it is large and decays slowly with separation.
+How much it matters therefore depends on how far from the fault the data
+reach.
+
+%=============================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Subduction zones.} The sign of the slab's effect agrees with
+\citet{kyriakopoulos2013} and \citet{hashima2016}. With stiff material below
+the megathrust, the hanging wall moves more for the same slip, so a
+homogeneous model fitted to hanging-wall (onshore) data would overestimate the
+slip. At first order the bias is the hanging wall's change: 4--5\% for a slab
+twice as stiff and 9--10\% for five times. The footwall, the incoming plate
+seaward of the trench, changes more, by $-12\%$ and $-29\%$.
+
+In our model the contrast exists only below the plate's base; above it the two
+sides of the megathrust are the same material. In a real subduction zone the
+subducting plate is typically stiffer than the overriding wedge all along the
+interface, which makes the megathrust itself a fault between dissimilar
+materials, the setting of Proposition~2. This suggests that a model with the
+contrast along the whole interface would show a larger change in sharing than
+the slab alone. Applying the planar result directly to a dipping fault under a
+free surface would be an extrapolation; the cross-section model can test it.
+
+\paragraph{Strike-slip faults.} Propositions~1 and~2 hold for any slip
+distribution on the plane $x=0$, including the deep slip of interseismic
+models. For a fault on a vertical interface, the two walls' displacements are
+in the ratio $(1+G)/(1-G)=\mu_2/\mu_1$ at every distance: a rigidity ratio
+caps the asymmetry it can produce at that ratio. This is consistent with the
+argument of \citet{lepichon2005} that asymmetry ratios well above the
+plausible rigidity ratios of about 2.5 need another cause. A one-sided zone of
+finite width, like the weak zone of \citet{schmalzle2006}, changes the sharing
+near the fault and fades beyond a few zone widths (Table~\ref{tab:cases}, c
+and d).
+
+\paragraph{Compliant fault zones.} A zone centred on the rupture changes the
+shape, not the sharing. Its signature is a steeper fall-off within the zone,
+which trades off with the rupture's depth \citep{rybicki1977} and is confined
+to one or two zone widths of the fault \citep{mchugh1977}. The compliant zones
+seen around faults near Landers and Hector Mine
+\citep{fialko2002,fialko2004,barbot2009} are a different problem: a zone
+loaded by a remote stress change, not a zone containing a prescribed slip.
+Fact~1 is special to prescribed slip. Under a prescribed load the displacement
+scales as $1/\mu$, so a soft inclusion under remote loading is not limited the
+same way and can concentrate strain strongly.
+
+\paragraph{Limits.} The decomposition and Propositions~1 and~2 are exact for
+antiplane deformation on a vertical fault. A dipping fault under a free
+surface has no mirror symmetry, so for the slab the split rests on the
+computed kernels (Fig.~\ref{fig:slab}a,~b) and on the experiment that moves
+the slab to the other side of the plane. Poisson's ratio is held fixed, so
+only the shear modulus varies. The slip is uniform. The parameter scans are
+two-dimensional and are anchored to the three-dimensional model at one
+geometry.
+
+%=============================================================================
+\appendix
+
+\section{The first-order kernel}
+\label{app:kernel}
+
+Perturb $\mu\to\mu+\delta\mu$ in \eqref{eq:antiplane}. The change $\delta u$
+has no jump on $\Sigma$ (the slip is prescribed) and satisfies
+$\nabla\cdot(\mu\nabla\delta u)=-\nabla\cdot(\delta\mu\nabla u)$ to first
+order, with the total traction continuous and zero on the free surface. In
+weak form, for any continuous test function $w$,
+\begin{equation}
+  \int \mu\,\nabla\delta u\cdot\nabla w\,\dd A=-\int\delta\mu\,\nabla u\cdot\nabla w\,\dd A .
+\end{equation}
+Let $v$ be the response to a unit line force at the surface point $x_o$, so that
+$\int\mu\,\nabla v\cdot\nabla w\,\dd A=w(x_o,0)$ for every $w$. Choosing $w=v$
+in the first identity and $w=\delta u$ in the second gives
+$\delta u(x_o,0)=-\int\delta\mu\,\nabla u\cdot\nabla v\,\dd A$, which is
+\eqref{eq:kernel}. The plane-strain form follows in the same way with
+$\mathsf{C}$ in place of $\mu$. In the finite-element model, $K$ is integrated
+element by element from the P2 fields, with the rupture's field taken on the
+split numbering, so that it carries the jump, and the adjoint field continuous.
+
+\section{Numerical methods}
+\label{app:numerics}
+
+\paragraph{Two dimensions.} Quadratic (P2) triangles on a mesh graded from
+0.1--0.5\,km at the rupture's lower edge to 400\,km, with the outer walls
+fixed at 8000\,km and a free surface. The fault is represented by split nodes:
+nodes on the hanging-wall elements are duplicated and constrained to the
+footwall node plus the slip. Antiplane (one displacement component) and plane
+strain (dip slip, Burgers vector up dip for a thrust). Checks:
+the antiplane surface displacement~\eqref{eq:u0} to $10^{-4}$;
+plane strain against the closed form for a dipping dip-slip fault in a
+half-space \citep{freund1976,segall2010} to $3\times10^{-3}$;
+\citeauthor{rybicki1971}'s layered image series to $10^{-3}$. Halving the
+element sizes changes the slab results in the fourth digit.
+
+\paragraph{Three dimensions.} The mollified boundary element method
+(\texttt{mbem}, \url{https://github.com/brendanjmeade/mbem}): the plate, the
+mantle and the slab are regions joined across their interfaces, and the
+megathrust's slip is prescribed. The walls of the box carry the far field of
+the prescribed slip in a layered reference, so the box acts as a window on a
+half-space. Elements of 5 and 10\,km near the rupture give the same result for
+a slab twice as stiff (5.2\%).
+
+\paragraph{Measures.} An rms change is
+$\bigl(\int|\delta\vect{u}|^2\bigr)^{1/2}/\bigl(\int|\vect{u}_0|^2\bigr)^{1/2}$
+over the stated window, by the trapezoid rule along a profile or by area over
+the surface. The sharing fraction $F$ uses the same weights.
+
+\bibliographystyle{agu}
+\bibliography{refs}
+
+\end{document}

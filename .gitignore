@@ -26,6 +26,14 @@ studies/**/fig_*.pdf
 studies/**/fig_*.png
 docs/figures/*.pdf
 
+# A research note tracks its sources, its figures and its compiled PDF, so it can
+# be read without a LaTeX install; the build output beside them is not tracked.
+docs/notes/*/*
+!docs/notes/*/*.tex
+!docs/notes/*/*.bib
+!docs/notes/*/*.pdf
+!docs/notes/*/figures/
+
 # Solver output npz written by the studies. NOTHING binary is tracked any more:
 # a run's fields belong in its own runs/ directory with the provenance of the
 # solve that made them, and these are all regenerable

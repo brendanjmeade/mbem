@@ -31,7 +31,8 @@ contribution is integrated **analytically**, so (following Ferranti & Cortez)
 This package contains only the elastic full-space machinery: the point-source
 kernel, the triangular displacement-discontinuity solution, the `mbem` BEM
 solver (region model + calibrated dense backend), and worked examples.  There is
-**no half-space / Mindlin code and no LaTeX** here.  Linear viscoelasticity
+**no half-space / Mindlin code**, and no LaTeX apart from the research notes in
+`docs/notes/`.  Linear viscoelasticity
 (Maxwell, Burgers, Andrade, extended Burgers) is available by the Laplace route, and gravity as buoyancy
 on the boundary, both with no volume mesh; see "Viscoelastic relaxation" and
 "Gravity" below.  A box can be a WINDOW on a layered half-space, its walls
